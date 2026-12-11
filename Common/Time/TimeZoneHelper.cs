@@ -9,7 +9,7 @@ public static partial class TimeZoneHelper
     public const string DefaultTimeZoneId = "UTC";
     public const int MaxLength = 64;
 
-    [GeneratedRegex(@"^[A-Za-z0-9_+\-/]+$")]
+    [GeneratedRegex(@"^[A-Za-z0-9_+/-]+$")]
     private static partial Regex IanaIdPattern();
 
     public static string NormalizeId(string? timeZoneId)
@@ -27,15 +27,23 @@ public static partial class TimeZoneHelper
             ? timeZone
             : TimeZoneInfo.Utc;
 
-    public static DateOnly GetLocalDate(DateTime utcNow, string? timeZoneId)
+    public static DateOnly GetLocalDate(
+        DateTime utcNow,
+        string? timeZoneId)
     {
-        var utc = DateTime.SpecifyKind(utcNow, DateTimeKind.Utc);
+        var utc = DateTime.SpecifyKind(
+            utcNow,
+            DateTimeKind.Utc);
 
         return DateOnly.FromDateTime(
-            TimeZoneInfo.ConvertTimeFromUtc(utc, Resolve(timeZoneId)));
+            TimeZoneInfo.ConvertTimeFromUtc(
+                utc,
+                Resolve(timeZoneId)));
     }
 
-    private static bool TryResolve(string? id, out TimeZoneInfo timeZone)
+    private static bool TryResolve(
+        string? id,
+        out TimeZoneInfo timeZone)
     {
         timeZone = TimeZoneInfo.Utc;
 
@@ -49,7 +57,9 @@ public static partial class TimeZoneHelper
 
         try
         {
-            return TimeZoneInfo.TryFindSystemTimeZoneById(id, out timeZone!);
+            return TimeZoneInfo.TryFindSystemTimeZoneById(
+                id,
+                out timeZone!);
         }
         catch (Exception ex) when (
             ex is ArgumentException or InvalidTimeZoneException)

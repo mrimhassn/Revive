@@ -136,13 +136,27 @@ namespace ReVive.Migrations
 
                     b.ToTable("Assessments", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Assessments_AnxietyScore", "[AnxietyScore] >= 0 AND [AnxietyScore] <= 10");
+
+                            t.HasCheckConstraint("CK_Assessments_DepressionScore", "[DepressionScore] >= 0 AND [DepressionScore] <= 10");
+
+                            t.HasCheckConstraint("CK_Assessments_ExamPressure", "[ExamPressure] >= 0 AND [ExamPressure] <= 10");
+
+                            t.HasCheckConstraint("CK_Assessments_FamilyExpectation", "[FamilyExpectation] >= 0 AND [FamilyExpectation] <= 10");
+
+                            t.HasCheckConstraint("CK_Assessments_FinancialStress", "[FinancialStress] >= 0 AND [FinancialStress] <= 10");
+
+                            t.HasCheckConstraint("CK_Assessments_PhysicalActivity", "[PhysicalActivity] >= 0 AND [PhysicalActivity] <= 10");
+
                             t.HasCheckConstraint("CK_Assessments_RiskLevel", "[RiskLevel] IN ('Low', 'Medium', 'High')");
 
-                            t.HasCheckConstraint("CK_Assessments_SleepHours", "[SleepHours] >= 0 AND [SleepHours] <= 24");
+                            t.HasCheckConstraint("CK_Assessments_SleepHours", "[SleepHours] >= 0 AND [SleepHours] <= 10");
+
+                            t.HasCheckConstraint("CK_Assessments_SocialSupport", "[SocialSupport] >= 0 AND [SocialSupport] <= 10");
 
                             t.HasCheckConstraint("CK_Assessments_StressLevel", "[StressLevel] >= 0 AND [StressLevel] <= 10");
 
-                            t.HasCheckConstraint("CK_Assessments_StudyHoursPerDay", "[StudyHoursPerDay] >= 0 AND [StudyHoursPerDay] <= 24");
+                            t.HasCheckConstraint("CK_Assessments_StudyHoursPerDay", "[StudyHoursPerDay] >= 0 AND [StudyHoursPerDay] <= 10");
                         });
                 });
 

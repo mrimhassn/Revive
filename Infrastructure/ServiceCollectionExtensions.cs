@@ -20,6 +20,7 @@ using ReVive.Services.Ml;
 
 namespace ReVive.Infrastructure;
 
+
 public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddReViveErrorHandling(

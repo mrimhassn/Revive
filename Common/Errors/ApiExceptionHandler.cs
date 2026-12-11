@@ -1,7 +1,4 @@
 ﻿
-using System;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -18,16 +15,24 @@ public sealed class ApiExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
+        // Do not generate an error response when the client cancels the request.
         if (exception is OperationCanceledException
             && httpContext.RequestAborted.IsCancellationRequested)
-            return true;
+        {
+            return false;
+        }
 
         ProblemDetails problem;
 
         if (exception is ApiException apiException)
         {
             if (apiException.StatusCode >= 500)
-                logger.LogWarning(apiException, "API error {Code}", apiException.Code);
+            {
+                logger.LogWarning(
+                    apiException,
+                    "API error {Code}",
+                    apiException.Code);
+            }
 
             problem = ApiProblem.Create(
                 apiException.StatusCode,
