@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mrimhassn/Revive/ML/schemas/predict_response.schema.json",
+  "title": "PredictResponse",
+  "description": "POST /predict success response (HTTP 200).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "risk_level",
+    "model_version"
+  ],
+  "properties": {
+    "risk_level": {
+      "type": "string",
+      "enum": ["Low", "Medium", "High"],
+      "description": "Predicted burnout risk level."
+    },
+    "model_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50,
+      "description": "Version of the loaded model artifact."
+    }
+  },
+  "examples": [
+    {
+      "risk_level": "Medium",
+      "model_version": "1.0.0"
+    }
+  ]
+}

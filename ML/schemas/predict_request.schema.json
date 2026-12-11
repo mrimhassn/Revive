@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mrimhassn/Revive/ML/schemas/predict_request.schema.json",
+  "title": "PredictRequest",
+  "description": "POST /predict request body. All ten fields are required finite numbers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stress_level",
+    "anxiety_score",
+    "depression_score",
+    "exam_pressure",
+    "study_hours_per_day",
+    "sleep_hours",
+    "social_support",
+    "financial_stress",
+    "family_expectation",
+    "physical_activity"
+  ],
+  "properties": {
+    "stress_level": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Self-reported stress level."
+    },
+    "anxiety_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Self-reported anxiety score."
+    },
+    "depression_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Self-reported depression score."
+    },
+    "exam_pressure": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Self-reported exam pressure."
+    },
+    "study_hours_per_day": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 24,
+      "description": "Average study hours per day."
+    },
+    "sleep_hours": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 24,
+      "description": "Average sleep hours per day."
+    },
+    "social_support": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Self-reported level of social support."
+    },
+    "financial_stress": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Self-reported financial stress."
+    },
+    "family_expectation": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Self-reported family expectation pressure."
+    },
+    "physical_activity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Physical activity level (days per week)."
+    }
+  },
+  "examples": [
+    {
+      "stress_level": 5.5,
+      "anxiety_score": 5.0,
+      "depression_score": 4.0,
+      "exam_pressure": 6.0,
+      "study_hours_per_day": 6.0,
+      "sleep_hours": 6.0,
+      "social_support": 4.0,
+      "financial_stress": 5.0,
+      "family_expectation": 6.0,
+      "physical_activity": 2.0
+    }
+  ]
+}

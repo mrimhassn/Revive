@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mrimhassn/Revive/ML/schemas/error_response.schema.json",
+  "title": "ErrorResponse",
+  "description": "Error body for 422, 500, and 503 responses.",
+  "type": "object",
+  "required": ["error", "detail"],
+  "properties": {
+    "error": {
+      "type": "string",
+      "enum": ["validation_error", "inference_error", "service_unavailable"]
+    },
+    "detail": {
+      "type": "string"
+    },
+    "fields": {
+      "type": "array",
+      "description": "Present only for validation_error responses.",
+      "items": {
+        "type": "object",
+        "required": ["field", "message", "type"],
+        "properties": {
+          "field": { "type": "string" },
+          "message": { "type": "string" },
+          "type": { "type": "string" }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "error": "validation_error",
+      "detail": "Request validation failed",
+      "fields": [
+        {
+          "field": "stress_level",
+          "message": "Input should be less than or equal to 10",
+          "type": "less_than_equal"
+        }
+      ]
+    }
+  ]
+}

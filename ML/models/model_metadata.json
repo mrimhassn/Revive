@@ -1,0 +1,33 @@
+{
+  "model_version": "1.0.0",
+  "model_family": "LightGBM",
+  "artifact": "burnout_classifier.joblib",
+  "created_at": "2026-12-10",
+  "feature_names": [
+    "stress_level",
+    "anxiety_score",
+    "depression_score",
+    "exam_pressure",
+    "study_hours_per_day",
+    "sleep_hours",
+    "social_support",
+    "financial_stress",
+    "family_expectation",
+    "physical_activity"
+  ],
+  "class_mapping": {
+    "0": "Low",
+    "1": "Medium",
+    "2": "High"
+  },
+  "metrics": {
+    "accuracy": 0.803815,
+    "macro_f1": 0.6386996815615463,
+    "high_recall": 0.8232758620689655
+  },
+  "library_versions": {
+    "scikit-learn": "1.7.2",
+    "lightgbm": "4.6.0"
+  },
+  "notes": "Synthetic student burnout dataset. This model is for awareness and educational support only and is not a medical diagnostic tool."
+}

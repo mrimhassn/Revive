@@ -1,0 +1,316 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ReVive ML Service",
+    "description": "Internal burnout risk prediction service. This service is called by the ASP.NET Core backend, not directly by clients.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/predict": {
+      "post": {
+        "tags": [
+          "prediction"
+        ],
+        "summary": "Predict Endpoint",
+        "operationId": "predict_endpoint_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed"
+          },
+          "500": {
+            "description": "Inference failed"
+          },
+          "503": {
+            "description": "Model artifacts are not loaded"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ],
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "model"
+        ],
+        "title": "HealthResponse"
+      },
+      "ModelStatus": {
+        "properties": {
+          "loaded": {
+            "type": "boolean",
+            "title": "Loaded"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "feature_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feature Count"
+          },
+          "classes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "Low",
+                "Medium",
+                "High"
+              ]
+            },
+            "type": "array",
+            "title": "Classes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loaded"
+        ],
+        "title": "ModelStatus"
+      },
+      "PredictRequest": {
+        "properties": {
+          "stress_level": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Stress Level",
+            "description": "Self-reported stress level.",
+            "examples": [
+              5.5
+            ]
+          },
+          "anxiety_score": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Anxiety Score",
+            "description": "Self-reported anxiety score.",
+            "examples": [
+              5.0
+            ]
+          },
+          "depression_score": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Depression Score",
+            "description": "Self-reported depression score.",
+            "examples": [
+              4.0
+            ]
+          },
+          "exam_pressure": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Exam Pressure",
+            "description": "Self-reported exam pressure.",
+            "examples": [
+              6.0
+            ]
+          },
+          "study_hours_per_day": {
+            "type": "number",
+            "maximum": 24.0,
+            "minimum": 0.0,
+            "title": "Study Hours Per Day",
+            "description": "Average study hours per day.",
+            "examples": [
+              6.0
+            ]
+          },
+          "sleep_hours": {
+            "type": "number",
+            "maximum": 24.0,
+            "minimum": 0.0,
+            "title": "Sleep Hours",
+            "description": "Average sleep hours per day.",
+            "examples": [
+              6.0
+            ]
+          },
+          "social_support": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Social Support",
+            "description": "Self-reported level of social support.",
+            "examples": [
+              4.0
+            ]
+          },
+          "financial_stress": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Financial Stress",
+            "description": "Self-reported financial stress.",
+            "examples": [
+              5.0
+            ]
+          },
+          "family_expectation": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Family Expectation",
+            "description": "Self-reported family expectation pressure.",
+            "examples": [
+              6.0
+            ]
+          },
+          "physical_activity": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Physical Activity",
+            "description": "Physical activity level (days per week).",
+            "examples": [
+              2.0
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stress_level",
+          "anxiety_score",
+          "depression_score",
+          "exam_pressure",
+          "study_hours_per_day",
+          "sleep_hours",
+          "social_support",
+          "financial_stress",
+          "family_expectation",
+          "physical_activity"
+        ],
+        "title": "PredictRequest",
+        "description": "The ten assessment features sent by the ASP.NET Core backend."
+      },
+      "PredictResponse": {
+        "properties": {
+          "risk_level": {
+            "type": "string",
+            "enum": [
+              "Low",
+              "Medium",
+              "High"
+            ],
+            "title": "Risk Level",
+            "description": "Predicted burnout risk level.",
+            "examples": [
+              "Medium"
+            ]
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version",
+            "description": "Version of the loaded model artifact.",
+            "examples": [
+              "1.0.0"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "risk_level",
+          "model_version"
+        ],
+        "title": "PredictResponse",
+        "description": "The minimal prediction contract used by the ASP.NET Core backend."
+      }
+    }
+  }
+}
