@@ -1,0 +1,587 @@
+{
+  "version": "1.0",
+  "disclaimer": "This guidance is for awareness and educational support only and is not medical advice.",
+  "max_items": 6,
+  "items": [
+    {
+      "risk_level": "Low",
+      "category": "Daily Routine",
+      "title": "Keep one steady routine this week",
+      "content": "Choose a regular wake-up time and a short daily plan. A steady routine makes it easier to notice when stress starts to build.",
+      "display_order": 1,
+      "is_active": true,
+      "priority": 100,
+      "conditions": []
+    },
+    {
+      "risk_level": "Low",
+      "category": "Sleep",
+      "title": "Protect a consistent sleep window",
+      "content": "Aim for a consistent sleep and wake time, including weekends where possible. Keep the last 30 minutes before bed calm and away from bright screens.",
+      "display_order": 2,
+      "is_active": true,
+      "priority": 90,
+      "conditions": []
+    },
+    {
+      "risk_level": "Low",
+      "category": "Study Balance",
+      "title": "Study in focused blocks with real breaks",
+      "content": "Break study time into focused blocks of about 50 minutes with 10-minute breaks. Stop for food, movement and rest instead of pushing through long sessions.",
+      "display_order": 3,
+      "is_active": true,
+      "priority": 80,
+      "conditions": []
+    },
+    {
+      "risk_level": "Low",
+      "category": "Sleep",
+      "title": "Rebuild sleep if it has slipped",
+      "content": "Your recent sleep has been short. Try moving bedtime 15-20 minutes earlier for a few nights and keep the wake-up time fixed. Avoid caffeine late in the day and give yourself a quiet wind-down period.",
+      "display_order": 10,
+      "is_active": true,
+      "priority": 70,
+      "conditions": [
+        {
+          "field": "sleep_hours",
+          "operator": "<",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "risk_level": "Low",
+      "category": "Stress Management",
+      "title": "Use a short daily stress reset",
+      "content": "Set a two-minute check-in each day: notice your stress level, relax your shoulders, and take five slow breaths. Then choose one small action that makes the next hour easier.",
+      "display_order": 11,
+      "is_active": true,
+      "priority": 65,
+      "conditions": [
+        {
+          "field": "stress_level",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "Low",
+      "category": "Stress Management",
+      "title": "Calm a busy mind with grounding",
+      "content": "When your mind is racing, try grounding: name five things you can see, four you can touch, three you can hear, two you can smell and one you can taste. Pair it with slow breathing and a short break from screens.",
+      "display_order": 12,
+      "is_active": true,
+      "priority": 60,
+      "conditions": [
+        {
+          "field": "anxiety_score",
+          "operator": ">=",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "risk_level": "Low",
+      "category": "Social Support",
+      "title": "Stay connected when motivation is low",
+      "content": "Low motivation can make isolation feel easier, but connection can help. Send one short message to someone you trust or arrange a low-pressure activity together. If this feeling persists or gets worse, consider talking to a counselor.",
+      "display_order": 13,
+      "is_active": true,
+      "priority": 60,
+      "conditions": [
+        {
+          "field": "depression_score",
+          "operator": ">=",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "risk_level": "Low",
+      "category": "Exam Pressure",
+      "title": "Plan for exam pressure early",
+      "content": "Break exam preparation into small daily targets and start with the topic you are avoiding most. Include short breaks and sleep in the plan; last-minute cramming usually increases stress without improving recall.",
+      "display_order": 14,
+      "is_active": true,
+      "priority": 55,
+      "conditions": [
+        {
+          "field": "exam_pressure",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "Low",
+      "category": "Study Balance",
+      "title": "Cap long study sessions",
+      "content": "Long study days can reduce focus and recovery. Try dividing study into blocks with real breaks, and set a reasonable stopping time. Review whether every task is urgent or whether some can wait.",
+      "display_order": 15,
+      "is_active": true,
+      "priority": 55,
+      "conditions": [
+        {
+          "field": "study_hours_per_day",
+          "operator": ">",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "risk_level": "Low",
+      "category": "Social Support",
+      "title": "Make one connection this week",
+      "content": "Choose one person you feel safe with and send a short message or suggest a simple activity. If you do not feel comfortable talking about stress, start with something ordinary and let the conversation grow.",
+      "display_order": 16,
+      "is_active": true,
+      "priority": 50,
+      "conditions": [
+        {
+          "field": "social_support",
+          "operator": "<=",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "risk_level": "Low",
+      "category": "Financial Stress",
+      "title": "Use campus support for financial stress",
+      "content": "Financial pressure can affect sleep, focus and mood. Check whether your university has a student support office, financial-aid adviser or confidential advice service. A practical conversation can make the problem feel more manageable.",
+      "display_order": 17,
+      "is_active": true,
+      "priority": 50,
+      "conditions": [
+        {
+          "field": "financial_stress",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "Low",
+      "category": "Family Expectations",
+      "title": "Talk about family expectations",
+      "content": "Family expectations can be heavy to carry alone. Consider choosing one trusted person and explaining what feels difficult, using a calm time rather than a heated moment. Ask for understanding first, not a full solution.",
+      "display_order": 18,
+      "is_active": true,
+      "priority": 50,
+      "conditions": [
+        {
+          "field": "family_expectation",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "Low",
+      "category": "Physical Activity",
+      "title": "Add a small amount of movement",
+      "content": "You do not need an intense workout. A 10-20 minute walk, light stretching or a short bike ride can help break up sitting and reduce tension. Choose something easy enough that you can repeat it.",
+      "display_order": 19,
+      "is_active": true,
+      "priority": 45,
+      "conditions": [
+        {
+          "field": "physical_activity",
+          "operator": "<=",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Daily Routine",
+      "title": "Build a daily recovery block",
+      "content": "Set aside 20-30 minutes each day for something that helps you recover, such as a walk, quiet music, stretching or talking with someone you trust. Treat it as part of your schedule, not a reward you earn.",
+      "display_order": 1,
+      "is_active": true,
+      "priority": 200,
+      "conditions": []
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Sleep",
+      "title": "Make sleep a priority this week",
+      "content": "Choose a realistic bedtime and wake-up time and try to keep them steady. Reduce late-night study and screens where you can, and aim for 7-9 hours of sleep.",
+      "display_order": 2,
+      "is_active": true,
+      "priority": 190,
+      "conditions": []
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Study Balance",
+      "title": "Reduce study overload",
+      "content": "List this week's academic tasks, mark the three most important, and postpone or ask for help with the rest. Short, regular study blocks are usually more sustainable than long cramming sessions.",
+      "display_order": 3,
+      "is_active": true,
+      "priority": 180,
+      "conditions": []
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Sleep",
+      "title": "Recover from short sleep",
+      "content": "Short sleep makes stress and study harder to manage. Try to protect a 7-9 hour sleep window for the next week, keep a fixed wake-up time, and move demanding study away from late night where possible.",
+      "display_order": 10,
+      "is_active": true,
+      "priority": 170,
+      "conditions": [
+        {
+          "field": "sleep_hours",
+          "operator": "<",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Stress Management",
+      "title": "Lower stress with a daily reset",
+      "content": "Choose one 10-minute reset each day: slow breathing, a short walk, stretching or quiet music without your phone. Use it at the same time each day so it becomes a routine rather than another task.",
+      "display_order": 11,
+      "is_active": true,
+      "priority": 165,
+      "conditions": [
+        {
+          "field": "stress_level",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Stress Management",
+      "title": "Steady yourself when anxiety rises",
+      "content": "Try slow breathing with a longer exhale, grounding yourself in the room around you, and writing down the next one small step. If anxiety is frequent or hard to control, consider speaking with a counselor.",
+      "display_order": 12,
+      "is_active": true,
+      "priority": 160,
+      "conditions": [
+        {
+          "field": "anxiety_score",
+          "operator": ">=",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Professional Support",
+      "title": "Reach out if low mood persists",
+      "content": "Low mood that lasts or interferes with daily life deserves support. Consider talking to a university counselor or a qualified professional. You can start by describing how your sleep, energy and motivation have changed.",
+      "display_order": 13,
+      "is_active": true,
+      "priority": 160,
+      "conditions": [
+        {
+          "field": "depression_score",
+          "operator": ">=",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Exam Pressure",
+      "title": "Make an exam plan you can follow",
+      "content": "Write a realistic study plan for the next seven days with one main goal per day. Include sleep, meals and short breaks. Ask a lecturer or classmate for help with the part that feels most unclear.",
+      "display_order": 14,
+      "is_active": true,
+      "priority": 155,
+      "conditions": [
+        {
+          "field": "exam_pressure",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Study Balance",
+      "title": "Rebalance a heavy study load",
+      "content": "If study is taking most of your day, choose the three highest-value tasks and set a stopping time. Use short breaks away from your desk and ask whether deadlines or expectations can be adjusted.",
+      "display_order": 15,
+      "is_active": true,
+      "priority": 155,
+      "conditions": [
+        {
+          "field": "study_hours_per_day",
+          "operator": ">",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Social Support",
+      "title": "Strengthen one source of support",
+      "content": "Pick one person, group or campus service that feels safe and make a small contact this week. A short message, a study break together or a drop-in session can be enough to start.",
+      "display_order": 16,
+      "is_active": true,
+      "priority": 150,
+      "conditions": [
+        {
+          "field": "social_support",
+          "operator": "<=",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Financial Stress",
+      "title": "Get practical help with financial pressure",
+      "content": "Financial stress is easier to manage with concrete information. Contact your university's student support or financial-aid office, ask what options exist, and avoid making big decisions alone when you are overwhelmed.",
+      "display_order": 17,
+      "is_active": true,
+      "priority": 150,
+      "conditions": [
+        {
+          "field": "financial_stress",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Family Expectations",
+      "title": "Set a boundary around family pressure",
+      "content": "Try naming one expectation that is affecting your wellbeing and one realistic limit you can communicate. Choose a calm moment and keep the conversation specific. If it feels unsafe, speak with a counselor or trusted adult first.",
+      "display_order": 18,
+      "is_active": true,
+      "priority": 150,
+      "conditions": [
+        {
+          "field": "family_expectation",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "Medium",
+      "category": "Physical Activity",
+      "title": "Use movement as stress recovery",
+      "content": "Aim for a short walk or light activity most days. Movement can help with tension, sleep and mood, but start small. Ten minutes is enough to begin.",
+      "display_order": 19,
+      "is_active": true,
+      "priority": 145,
+      "conditions": [
+        {
+          "field": "physical_activity",
+          "operator": "<=",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "risk_level": "High",
+      "category": "Professional Support",
+      "title": "Contact a counselor or support service",
+      "content": "Please consider contacting your university counseling service or a qualified mental-health professional. You do not have to manage this alone, and asking for support early can make a difference.",
+      "display_order": 1,
+      "is_active": true,
+      "priority": 300,
+      "conditions": []
+    },
+    {
+      "risk_level": "High",
+      "category": "Professional Support",
+      "title": "Know how to get urgent help",
+      "content": "If you are in immediate danger, thinking about harming yourself, or unable to keep yourself safe, contact local emergency services or a crisis line right away. If possible, stay with someone you trust while you get help.",
+      "display_order": 2,
+      "is_active": true,
+      "priority": 290,
+      "conditions": []
+    },
+    {
+      "risk_level": "High",
+      "category": "Study Balance",
+      "title": "Reduce your workload where possible",
+      "content": "Tell a trusted lecturer, academic advisor or student-support staff member that you are struggling. Ask about extensions, deferred work or a temporary reduction in workload rather than trying to complete everything at once.",
+      "display_order": 3,
+      "is_active": true,
+      "priority": 280,
+      "conditions": []
+    },
+    {
+      "risk_level": "High",
+      "category": "Daily Routine",
+      "title": "Keep a basic daily routine",
+      "content": "Focus on a simple routine: wake up, eat something, wash, spend a few minutes outside if you can, and go to bed at a regular time. Small steps are enough when energy is low.",
+      "display_order": 4,
+      "is_active": true,
+      "priority": 270,
+      "conditions": []
+    },
+    {
+      "risk_level": "High",
+      "category": "Sleep",
+      "title": "Rest as part of your safety plan",
+      "content": "Low energy can make it harder to cope. Protect a basic sleep window, keep your wake-up time steady, and ask for help with tasks that are keeping you awake. If sleep problems continue, mention them to a health professional.",
+      "display_order": 10,
+      "is_active": true,
+      "priority": 260,
+      "conditions": [
+        {
+          "field": "sleep_hours",
+          "operator": "<",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "risk_level": "High",
+      "category": "Stress Management",
+      "title": "Reduce stress to a manageable level",
+      "content": "When stress is very high, focus on the next hour rather than the whole week. Pause, breathe slowly, drink water and choose one small task. Ask someone you trust to help you decide what can wait.",
+      "display_order": 11,
+      "is_active": true,
+      "priority": 255,
+      "conditions": [
+        {
+          "field": "stress_level",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "High",
+      "category": "Professional Support",
+      "title": "Get support for intense anxiety",
+      "content": "Intense or persistent anxiety is a reason to seek professional support. Contact your university counseling service or a qualified professional. If you feel unable to stay safe, seek urgent help immediately.",
+      "display_order": 12,
+      "is_active": true,
+      "priority": 250,
+      "conditions": [
+        {
+          "field": "anxiety_score",
+          "operator": ">=",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "risk_level": "High",
+      "category": "Professional Support",
+      "title": "Do not face low mood alone",
+      "content": "Persistent low mood, hopelessness or loss of interest deserves professional attention. Please contact a counselor, doctor or trusted person today. If you are thinking about harming yourself, seek emergency help now.",
+      "display_order": 13,
+      "is_active": true,
+      "priority": 250,
+      "conditions": [
+        {
+          "field": "depression_score",
+          "operator": ">=",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "risk_level": "High",
+      "category": "Exam Pressure",
+      "title": "Ask for exam flexibility",
+      "content": "High exam pressure can become unsafe when combined with exhaustion. Speak to your academic advisor or student-support service about extensions, deferrals or a reduced load. Put support before completing every task.",
+      "display_order": 14,
+      "is_active": true,
+      "priority": 245,
+      "conditions": [
+        {
+          "field": "exam_pressure",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "High",
+      "category": "Study Balance",
+      "title": "Cut study demands to the minimum",
+      "content": "Reduce study to the most essential tasks for now. Ask for extensions or help, and avoid replacing sleep with study. A counselor or academic advisor can help you plan a temporary reduction.",
+      "display_order": 15,
+      "is_active": true,
+      "priority": 245,
+      "conditions": [
+        {
+          "field": "study_hours_per_day",
+          "operator": ">",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "risk_level": "High",
+      "category": "Social Support",
+      "title": "Stay with someone you trust",
+      "content": "Try not to spend long periods alone when you are struggling. Contact one trusted person, a family member or a campus support service and tell them you need company or help. If you feel unsafe, stay with someone and seek urgent help.",
+      "display_order": 16,
+      "is_active": true,
+      "priority": 240,
+      "conditions": [
+        {
+          "field": "social_support",
+          "operator": "<=",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "risk_level": "High",
+      "category": "Financial Stress",
+      "title": "Use support services for financial pressure",
+      "content": "Financial stress can feel overwhelming, especially when you are already exhausted. Contact a student support or financial-aid adviser and ask for practical options. You do not need to solve everything today.",
+      "display_order": 17,
+      "is_active": true,
+      "priority": 240,
+      "conditions": [
+        {
+          "field": "financial_stress",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "High",
+      "category": "Family Expectations",
+      "title": "Get help with family pressure",
+      "content": "Family pressure can be especially heavy when you have little energy. Consider speaking with a counselor or trusted adult before a difficult conversation. If your home situation feels unsafe, seek support immediately.",
+      "display_order": 18,
+      "is_active": true,
+      "priority": 240,
+      "conditions": [
+        {
+          "field": "family_expectation",
+          "operator": ">=",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "risk_level": "High",
+      "category": "Physical Activity",
+      "title": "Use gentle movement to support recovery",
+      "content": "Gentle movement, such as a short walk or stretching, can support recovery when energy is low. Keep it brief and stop if you feel unwell. The goal is care, not performance.",
+      "display_order": 19,
+      "is_active": true,
+      "priority": 235,
+      "conditions": [
+        {
+          "field": "physical_activity",
+          "operator": "<=",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}
