@@ -126,6 +126,11 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IGuidanceService, GuidanceService>();
         services.AddScoped<IAssessmentService, AssessmentService>();
 
+        // Batch 3 services
+        services.AddScoped<IAlertService, AlertService>();
+        services.AddScoped<IDailyLogService, DailyLogService>();
+        services.AddScoped<IDashboardService, DashboardService>();
+
         return services;
     }
 

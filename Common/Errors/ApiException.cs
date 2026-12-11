@@ -92,4 +92,18 @@ public class ApiException : Exception
             "ml_unavailable",
             "Prediction service unavailable",
             "The prediction service is currently unavailable.");
+
+    public static ApiException LogNotFound() =>
+        new(
+            404,
+            "log_not_found",
+            "Daily log not found",
+            "The requested daily log was not found.");
+
+    public static ApiException AlertNotFound() =>
+        new(
+            404,
+            "alert_not_found",
+            "Alert not found",
+            "The requested alert was not found.");
 }

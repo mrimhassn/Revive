@@ -1,12 +1,12 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ReVive.Common.Extensions;
 using ReVive.Services;
 
 namespace ReVive.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/guidance")]
 [Authorize]
 public sealed class GuidanceController : ControllerBase
 {
@@ -17,30 +17,13 @@ public sealed class GuidanceController : ControllerBase
         _guidanceService = guidanceService;
     }
 
-    [HttpGet("{riskLevel}")]
-    public async Task<IActionResult> GetByRiskLevel(
-        string riskLevel,
+    [HttpGet]
+    public async Task<IActionResult> Get(
         [FromQuery] string? category,
         CancellationToken cancellationToken)
     {
-        var validRiskLevel = riskLevel.ToLowerInvariant() switch
-        {
-            "low" => "Low",
-            "medium" => "Medium",
-            "high" => "High",
-            _ => null
-        };
-
-        if (validRiskLevel is null)
-        {
-            return BadRequest(new
-            {
-                message = "Risk level must be Low, Medium, or High."
-            });
-        }
-
-        var guidance = await _guidanceService.GetByRiskLevelAsync(
-            validRiskLevel,
+        var guidance = await _guidanceService.GetForUserAsync(
+            User.GetUserId(),
             category,
             cancellationToken);
 
