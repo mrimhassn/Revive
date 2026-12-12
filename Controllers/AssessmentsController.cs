@@ -2,6 +2,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ReVive.Common.Errors;
 using ReVive.DTOs.Assessment;
 using ReVive.Services;
 
@@ -29,7 +30,7 @@ public sealed class AssessmentsController : ControllerBase
             ?? User.FindFirstValue("sub");
 
         if (!Guid.TryParse(userIdValue, out var userId))
-            return Unauthorized();
+            throw ApiException.Unauthorized();
 
         try
         {
@@ -42,15 +43,7 @@ public sealed class AssessmentsController : ControllerBase
         }
         catch (KeyNotFoundException)
         {
-            return NotFound(new { message = "User was not found." });
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
+            throw ApiException.NotFound();
         }
     }
 }

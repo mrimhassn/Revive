@@ -2,6 +2,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ReVive.Common.Errors;
 using ReVive.DTOs.Profile;
 using ReVive.Services;
 
@@ -24,14 +25,14 @@ public sealed class ProfileController : ControllerBase
         CancellationToken cancellationToken)
     {
         if (!TryGetUserId(out var userId))
-            return Unauthorized();
+            throw ApiException.Unauthorized();
 
         var profile = await _profileService.GetProfileAsync(
             userId,
             cancellationToken);
 
         if (profile is null)
-            return NotFound();
+            throw ApiException.NotFound();
 
         return Ok(profile);
     }
@@ -42,7 +43,7 @@ public sealed class ProfileController : ControllerBase
         CancellationToken cancellationToken)
     {
         if (!TryGetUserId(out var userId))
-            return Unauthorized();
+            throw ApiException.Unauthorized();
 
         var profile = await _profileService.UpdateProfileAsync(
             userId,
@@ -50,7 +51,7 @@ public sealed class ProfileController : ControllerBase
             cancellationToken);
 
         if (profile is null)
-            return NotFound();
+            throw ApiException.NotFound();
 
         return Ok(profile);
     }

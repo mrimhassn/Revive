@@ -6,17 +6,21 @@ namespace ReVive.DTOs.Profile;
 
 public sealed class UpdateProfileRequest
 {
-    [Required]
+    [Required(ErrorMessage = "Required.")]
     [StringLength(
         ProfileRules.FullNameMaxLength,
-        MinimumLength = ProfileRules.FullNameMinLength)]
+        MinimumLength = ProfileRules.FullNameMinLength,
+        ErrorMessage = "Must be between 2 and 100 characters.")]
     public string FullName { get; init; } = string.Empty;
 
-    [Range(ProfileRules.MinAge, ProfileRules.MaxAge)]
+    [Range(
+        ProfileRules.MinAge,
+        ProfileRules.MaxAge,
+        ErrorMessage = "Must be between 18 and 60.")]
     public byte Age { get; init; }
 
-    [Required]
-    [StringLength(20)]
+    [Required(ErrorMessage = "Required.")]
+    [StringLength(20, ErrorMessage = "Must be at most 20 characters.")]
     [RegularExpression(
         "^(male|female|prefer_not_to_say)$",
         ErrorMessage = "Gender must be male, female, or prefer_not_to_say.")]
@@ -24,10 +28,13 @@ public sealed class UpdateProfileRequest
 
     [Range(
         ProfileRules.MinAcademicYear,
-        ProfileRules.MaxAcademicYear)]
+        ProfileRules.MaxAcademicYear,
+        ErrorMessage = "Must be between 1 and 4.")]
     public byte AcademicYear { get; init; }
 
-    [Required]
-    [StringLength(ProfileRules.TimeZoneIdMaxLength)]
+    [Required(ErrorMessage = "Required.")]
+    [StringLength(
+        ProfileRules.TimeZoneIdMaxLength,
+        ErrorMessage = "Must be at most 64 characters.")]
     public string TimeZoneId { get; init; } = "UTC";
 }

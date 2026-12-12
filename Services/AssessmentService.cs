@@ -142,16 +142,16 @@ public sealed class AssessmentService : IAssessmentService
 
     private void ValidateFeatures(CreateAssessmentRequest request)
     {
-        Validate(nameof(request.StressLevel), request.StressLevel, _limits.StressLevel);
-        Validate(nameof(request.AnxietyScore), request.AnxietyScore, _limits.AnxietyScore);
-        Validate(nameof(request.DepressionScore), request.DepressionScore, _limits.DepressionScore);
-        Validate(nameof(request.ExamPressure), request.ExamPressure, _limits.ExamPressure);
-        Validate(nameof(request.StudyHoursPerDay), request.StudyHoursPerDay, _limits.StudyHoursPerDay);
-        Validate(nameof(request.SleepHours), request.SleepHours, _limits.SleepHours);
-        Validate(nameof(request.SocialSupport), request.SocialSupport, _limits.SocialSupport);
-        Validate(nameof(request.FinancialStress), request.FinancialStress, _limits.FinancialStress);
-        Validate(nameof(request.FamilyExpectation), request.FamilyExpectation, _limits.FamilyExpectation);
-        Validate(nameof(request.PhysicalActivity), request.PhysicalActivity, _limits.PhysicalActivity);
+        Validate("stress_level", request.StressLevel, _limits.StressLevel);
+        Validate("anxiety_score", request.AnxietyScore, _limits.AnxietyScore);
+        Validate("depression_score", request.DepressionScore, _limits.DepressionScore);
+        Validate("exam_pressure", request.ExamPressure, _limits.ExamPressure);
+        Validate("study_hours_per_day", request.StudyHoursPerDay, _limits.StudyHoursPerDay);
+        Validate("sleep_hours", request.SleepHours, _limits.SleepHours);
+        Validate("social_support", request.SocialSupport, _limits.SocialSupport);
+        Validate("financial_stress", request.FinancialStress, _limits.FinancialStress);
+        Validate("family_expectation", request.FamilyExpectation, _limits.FamilyExpectation);
+        Validate("physical_activity", request.PhysicalActivity, _limits.PhysicalActivity);
     }
 
     private static void Validate(
@@ -163,8 +163,9 @@ public sealed class AssessmentService : IAssessmentService
             value < limit.Min ||
             value > limit.Max)
         {
-            throw new ArgumentException(
-                $"{featureName} must be between {limit.Min} and {limit.Max}.");
+            throw ApiException.Validation(
+                featureName,
+                $"Must be between {limit.Min} and {limit.Max}.");
         }
     }
 }

@@ -74,6 +74,15 @@ public class MlClient : IMlClient
                     "ML service returned HTTP status {StatusCode}.",
                     (int)response.StatusCode);
 
+                if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
+                {
+                    throw new ApiException(
+                        503,
+                        "ml_service_unavailable",
+                        "ML Service Unavailable",
+                        "The ML service is currently unavailable.");
+                }
+
                 throw new ApiException(
                     502,
                     "ml_service_error",
@@ -97,10 +106,19 @@ public class MlClient : IMlClient
                     "Invalid ML Response",
                     "The ML service returned an invalid response.");
             }
+            catch (NotSupportedException)
+            {
+                throw new ApiException(
+                    502,
+                    "invalid_ml_response",
+                    "Invalid ML Response",
+                    "The ML service returned an invalid response.");
+            }
 
             if (result is null ||
                 !IsValidRiskLevel(result.RiskLevel) ||
-                (result.ModelVersion?.Length > 50))
+                string.IsNullOrWhiteSpace(result.ModelVersion) ||
+                result.ModelVersion.Length > 50)
             {
                 throw new ApiException(
                     502,

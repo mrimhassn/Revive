@@ -82,16 +82,9 @@ public class ApiException : Exception
     public static ApiException MlInvalidResponse() =>
         new(
             502,
-            "ml_invalid_response",
+            "invalid_ml_response",
             "Invalid ML response",
             "The prediction service returned an unusable response.");
-
-    public static ApiException MlUnavailable() =>
-        new(
-            503,
-            "ml_unavailable",
-            "Prediction service unavailable",
-            "The prediction service is currently unavailable.");
 
     public static ApiException LogNotFound() =>
         new(
