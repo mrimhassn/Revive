@@ -150,13 +150,13 @@ namespace ReVive.Migrations
 
                             t.HasCheckConstraint("CK_Assessments_RiskLevel", "[RiskLevel] IN ('Low', 'Medium', 'High')");
 
-                            t.HasCheckConstraint("CK_Assessments_SleepHours", "[SleepHours] >= 0 AND [SleepHours] <= 10");
+                            t.HasCheckConstraint("CK_Assessments_SleepHours", "[SleepHours] >= 0 AND [SleepHours] <= 24");
 
                             t.HasCheckConstraint("CK_Assessments_SocialSupport", "[SocialSupport] >= 0 AND [SocialSupport] <= 10");
 
                             t.HasCheckConstraint("CK_Assessments_StressLevel", "[StressLevel] >= 0 AND [StressLevel] <= 10");
 
-                            t.HasCheckConstraint("CK_Assessments_StudyHoursPerDay", "[StudyHoursPerDay] >= 0 AND [StudyHoursPerDay] <= 10");
+                            t.HasCheckConstraint("CK_Assessments_StudyHoursPerDay", "[StudyHoursPerDay] >= 0 AND [StudyHoursPerDay] <= 24");
                         });
                 });
 

@@ -1324,7 +1324,7 @@ def run_assessment(runner: Runner) -> None:
 
     runner.test("ASMT-12 exact 0 and 10 accepted", boundary_values_accepted)
 
-    def extra_property_ignored() -> None:
+    def extra_property_rejected() -> None:
         email = unique_email("assessment_extra")
         auth = register(runner, email, full_name="E2E Assessment Extra")
         payload = assessment_payload(RISK_VECTORS["Medium"])
@@ -1332,10 +1332,19 @@ def run_assessment(runner: Runner) -> None:
         status, body = runner.api(
             "POST", "/api/assessments", payload, token=auth["token"]
         )
-        assert status == 200, f"expected 200, got {status}: {body}"
-        assert body.get("model_version") == "1.0.0", f"{body}"
+        assert status == 400, f"expected 400, got {status}: {body}"
+        assert body.get("code") == "validation_error", f"unexpected: {body}"
+        assert "unexpected" in body.get("errors", {}), f"missing 'unexpected' error key: {body}"
+        try:
+            assert assessment_count(runner, email) == 0, (
+                f"rejected extra-property request persisted an assessment for {email}"
+            )
+        except FileNotFoundError:
+            raise SkipTest(
+                "sqlcmd not found in PATH; run the documented SQL checks separately"
+            ) from None
 
-    runner.test("ASMT-13 unknown extra property is ignored", extra_property_ignored)
+    runner.test("ASMT-13 unknown extra property rejected", extra_property_rejected)
 
     def validation_does_not_call_ml() -> None:
         if not runner.error_base_url or not runner.stub_url:

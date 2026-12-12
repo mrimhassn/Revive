@@ -151,7 +151,9 @@ and `method_not_allowed`). For any other framework-generated status without
 Unknown-property policy: all JSON request endpoints (`POST /api/auth/register`,
 `POST /api/auth/login`, `PUT /api/Profile/me`, `POST /api/logs`, and
 `POST /api/Assessments`) reject unknown properties with `400 validation_error`.
-Send only documented fields.
+Send only documented fields. Note that unknown-field `errors` maps also include
+a `"request": ["The request field is required."]` entry alongside the unknown
+property key; clients should ignore the `"request"` entry.
 
 ---
 
@@ -467,8 +469,7 @@ Rules:
   ```
 
 - Unknown properties are rejected with `400 validation_error` (reported under the
-  unknown property key or `request` depending on the JSON deserialization
-  error):
+  unknown property key alongside a `"request"` entry that clients should ignore):
 
   ```json
   {
@@ -478,6 +479,7 @@ Rules:
     "detail": "One or more fields are invalid.",
     "code": "validation_error",
     "errors": {
+      "request": ["The request field is required."],
       "extra_field": ["The value is invalid, has the wrong type, or is not an allowed property."]
     }
   }

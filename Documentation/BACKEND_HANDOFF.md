@@ -1,8 +1,7 @@
 # ReVive Backend Engineer Handoff
 
 **Branch:** `fix/integration`  
-**Status:** All C# changes and `tests/api_e2e.py` updates are **UNVERIFIED — needs backend build, EF migration, and live test run**.  
-*(FastAPI `ML/` contract tests were run in the `ml` conda environment and passed.)*
+**Status:** Verified — backend builds (`0` warnings, `0` errors), migration `20261212161424_WidenSleepStudyHoursRange` applied, `tests/contract` (`4/4` with `ML/requirements-dev.txt`), `tests/api_e2e.py --group all` (`113/113`), and all live checklist items passed.
 
 ---
 
@@ -56,7 +55,7 @@ dotnet run --launch-profile http
 
 ---
 
-## 4. Live Test Checklist (All Items UNVERIFIED Until Run)
+## 4. Live Test Checklist (Verified)
 
 > **Note:** Every assessment submission expected to return `200 OK` requires a fresh user (7-day cooldown), including each boundary value in item 1. Items 5 and 8 also require a user who is not in cooldown.
 
@@ -73,7 +72,7 @@ dotnet run --launch-profile http
 4. **Missing, `null`, and unknown fields**:
    - Missing or `null` field on `POST /api/assessments` (e.g. omit `stress_level` or send `"stress_level": null`) → `400 validation_error` with `"stress_level": ["Required."]`.
    - Missing or `null` numeric field on `POST /api/logs` → `400 validation_error` under that field's `snake_case` key; explicit `0` on `sleep_hours`, `study_hours`, `stress_level`, `tasks_count` → `201`/`200`.
-   - Unknown field (e.g. `"unexpected": true`) on `PUT /api/profile/me`, `POST /api/logs`, `POST /api/assessments` → `400 validation_error`. *(Verify the actual `errors` key returned for an unknown field, as the documented key example is UNVERIFIED.)*
+   - Unknown field (e.g. `"unexpected": true`) on `PUT /api/profile/me` (sending `time_zone_id`), `POST /api/logs`, `POST /api/assessments` → `400 validation_error` with `"request": ["The request field is required."]` and `"unexpected": ["The value is invalid, has the wrong type, or is not an allowed property."]`.
 5. **ML unavailable (`POST /api/assessments`)**:
    - Stop ML service (or point `Ml:BaseUrl` to an unreachable port) for a user who is not in cooldown → `503 ml_service_unavailable`.
 6. **Framework `404` / `405` codes**:
@@ -90,15 +89,17 @@ dotnet run --launch-profile http
 
 ## 5. Using `tests/ml_stub.py` and `tests/api_e2e.py`
 
-Start the real ML service (`http://127.0.0.1:8000`), the backend (`http://localhost:5105`), and optionally the error-path stub (`http://127.0.0.1:8001` with a second backend instance on `http://localhost:5106` configured with `Ml__BaseUrl=http://127.0.0.1:8001`):
+Start the real ML service (`http://127.0.0.1:8000`), the backend (`http://localhost:5105`), and the error-path stub (`http://127.0.0.1:8001` with a second backend instance on `http://localhost:5106` launched with `--no-launch-profile`, `ASPNETCORE_ENVIRONMENT=Development`, `ASPNETCORE_URLS=http://localhost:5106`, `Ml__BaseUrl=http://127.0.0.1:8001`, and `Ml__TimeoutSeconds=1` so `ASMT-27` times out before `ml_stub.py`'s 3s delay). For `SEC-05`, export `Jwt__SigningKey` (matching the backend's `Jwt:SigningKey` user-secret / config, without writing it to disk) in the test runner's process environment:
 
 ```bash
 python tests/ml_stub.py --host 127.0.0.1 --port 8001
 python tests/api_e2e.py --group all --error-base-url http://localhost:5106 --stub-url http://127.0.0.1:8001 --verbose
 ```
 
-`tests/api_e2e.py` was updated (UNVERIFIED against live backend) in `VAL-03`, `VAL-08`, and `VAL-10` to expect:
-- `400 validation_error` for unknown properties on `PUT /api/profile/me` and `POST /api/logs` (while verifying `user_id`/`local_date` are never stored).
+For `tests/contract`, install `ML/requirements-dev.txt` (includes `httpx2==2.18.1` for `starlette.testclient`).
+
+`tests/api_e2e.py` was updated and verified (`113/113` passed) in `ASMT-13`, `VAL-03`, `VAL-08`, and `VAL-10` to expect:
+- `400 validation_error` for unknown properties on `PUT /api/profile/me`, `POST /api/logs`, and `POST /api/assessments` (while verifying `user_id`/`local_date` are never stored and no assessment is persisted).
 - `code == "not_found"` / `"method_not_allowed"` on framework `404`/`405` responses.
 
 ---
