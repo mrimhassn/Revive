@@ -76,7 +76,7 @@
       "type": "number",
       "minimum": 0,
       "maximum": 10,
-      "description": "Physical activity level (days per week)."
+      "description": "0-10 activity score."
     }
   },
   "examples": [

@@ -62,17 +62,22 @@ with `422`.
 | 7 | `social_support` | number | 0-10 | Self-reported social support |
 | 8 | `financial_stress` | number | 0-10 | Self-reported financial stress |
 | 9 | `family_expectation` | number | 0-10 | Family expectation pressure |
-| 10 | `physical_activity` | number | 0-10 | Physical activity (days per week) |
+| 10 | `physical_activity` | number | 0-10 | 0-10 activity score |
 
 These ranges are API guardrails. The ASP.NET backend validates its own configured
-limits before calling this service.
+limits before calling this service. Note that the v1.0.0 training data is
+narrower for the hour fields (`sleep_hours` roughly `3–10`,
+`study_hours_per_day` roughly `0–14`), so predictions outside that range are
+less reliable. In addition, the model's split thresholds for `physical_activity`
+only span about `0–7`, so this is a known limitation to check against the
+training data.
 
 ## Expected base URL
 
 When running locally, the service listens on:
 
 ```text
-http://localhost:8000
+http://127.0.0.1:8000
 ```
 
 The ASP.NET Core backend should use:
@@ -80,7 +85,7 @@ The ASP.NET Core backend should use:
 ```json
 {
   "Ml": {
-    "BaseUrl": "http://localhost:8000",
+    "BaseUrl": "http://127.0.0.1:8000",
     "TimeoutSeconds": 10
   }
 }
@@ -89,8 +94,8 @@ The ASP.NET Core backend should use:
 `MlClient` joins `BaseUrl` with `predict` and `health`, so the effective
 endpoints are:
 
-- `POST http://localhost:8000/predict`
-- `GET  http://localhost:8000/health`
+- `POST http://127.0.0.1:8000/predict`
+- `GET  http://127.0.0.1:8000/health`
 
 ## Setup and run locally
 
@@ -115,15 +120,15 @@ cd ML
 python -m app.main
 ```
 
-Both commands load the model once and serve on `http://localhost:8000`.
+Both commands load the model once and serve on `http://127.0.0.1:8000`.
 
-Swagger UI is available at `http://localhost:8000/docs` and the OpenAPI
-document at `http://localhost:8000/openapi.json`.
+Swagger UI is available at `http://127.0.0.1:8000/docs` and the OpenAPI
+document at `http://127.0.0.1:8000/openapi.json`.
 
 ### Health check
 
 ```bash
-curl -sS http://localhost:8000/health
+curl -sS http://127.0.0.1:8000/health
 ```
 
 ```json
@@ -144,7 +149,7 @@ curl -sS http://localhost:8000/health
 ### Predict
 
 ```bash
-curl -sS -X POST http://localhost:8000/predict \
+curl -sS -X POST http://127.0.0.1:8000/predict \
   -H "Content-Type: application/json" \
   -d '{
     "stress_level": 5.5,
@@ -232,5 +237,5 @@ and includes a `/health` health check.
 
 - Human-readable contract: [`docs/API.md`](docs/API.md)
 - JSON Schema: [`schemas/`](schemas/)
-- Live OpenAPI: `http://localhost:8000/openapi.json`
-- Live Swagger UI: `http://localhost:8000/docs`
+- Live OpenAPI: `http://127.0.0.1:8000/openapi.json`
+- Live Swagger UI: `http://127.0.0.1:8000/docs`

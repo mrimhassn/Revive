@@ -1,9 +1,11 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using ReVive.Validation;
 
 namespace ReVive.DTOs.Profile;
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class UpdateProfileRequest
 {
     [Required(ErrorMessage = "Required.")]

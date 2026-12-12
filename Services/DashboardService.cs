@@ -78,7 +78,7 @@ public sealed class DashboardService : IDashboardService
             LatestLevel = latestAssessment?.RiskLevel,
             LastAssessmentDate = latestAssessment?.CreatedAt,
             LastCheckinDate = lastCheckinDate,
-            UnreadAlertCount = unreadAlerts.Count,
+            UnreadAlertCount = !alertEvaluationSucceeded ? 0 : unreadAlerts.Count,
             ActiveAlert = !alertEvaluationSucceeded || unreadAlerts.Count == 0
                 ? null
                 : Map(unreadAlerts[0])

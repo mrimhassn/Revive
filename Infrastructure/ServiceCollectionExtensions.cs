@@ -28,7 +28,22 @@ public static class ServiceCollectionExtensions
     {
         services.AddProblemDetails(options =>
             options.CustomizeProblemDetails = context =>
-                context.ProblemDetails.Extensions.Remove("traceId"));
+            {
+                context.ProblemDetails.Extensions.Remove("traceId");
+
+                if (!context.ProblemDetails.Extensions.ContainsKey("code"))
+                {
+                    var code = context.ProblemDetails.Status switch
+                    {
+                        StatusCodes.Status404NotFound => "not_found",
+                        StatusCodes.Status405MethodNotAllowed => "method_not_allowed",
+                        _ => null
+                    };
+
+                    if (code is not null)
+                        context.ProblemDetails.Extensions["code"] = code;
+                }
+            });
 
         services.AddExceptionHandler<ApiExceptionHandler>();
 

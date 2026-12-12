@@ -256,7 +256,7 @@
             "maximum": 10.0,
             "minimum": 0.0,
             "title": "Physical Activity",
-            "description": "Physical activity level (days per week).",
+            "description": "0-10 activity score.",
             "examples": [
               2.0
             ]

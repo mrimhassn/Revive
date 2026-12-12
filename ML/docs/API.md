@@ -1,6 +1,6 @@
 # ReVive ML Service — API Contract
 
-Base URL (local): `http://localhost:8000`
+Base URL (local): `http://127.0.0.1:8000`
 
 All requests and responses are JSON (`Content-Type: application/json`). The
 service has no authentication and is intended for the internal backend network
@@ -28,6 +28,13 @@ out-of-range values are rejected with `422`.
 | `financial_stress` | number | yes | 0-10 |
 | `family_expectation` | number | yes | 0-10 |
 | `physical_activity` | number | yes | 0-10 |
+
+> **Note on training range:** While the API accepts `0–24` for `sleep_hours` and
+> `study_hours_per_day`, the v1.0.0 training data is narrower (`sleep_hours`
+> roughly `3–10`, `study_hours_per_day` roughly `0–14`), so predictions outside
+> that range are less reliable. For `physical_activity` (a `0-10` activity score),
+> the model's split thresholds only span about `0–7`, which is a known limitation
+> to check against the training data.
 
 Example:
 

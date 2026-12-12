@@ -14,6 +14,8 @@ namespace ReVive.Services;
 
 public sealed class AssessmentService : IAssessmentService
 {
+    private static readonly TimeSpan CooldownPeriod = TimeSpan.FromDays(7);
+
     private readonly ReViveDbContext _context;
     private readonly IMlClient _mlClient;
     private readonly FeatureLimitsSettings _limits;
@@ -44,20 +46,23 @@ public sealed class AssessmentService : IAssessmentService
 
         ValidateFeatures(request);
 
+        // Read-only cooldown pre-check before calling the ML service.
+        await EnsureNotInCooldownAsync(userId, _clock.UtcNow, cancellationToken);
+
         // Get prediction before opening the database transaction.
         var prediction = await _mlClient.PredictAsync(
             new MlPredictRequest
             {
-                StressLevel = request.StressLevel,
-                AnxietyScore = request.AnxietyScore,
-                DepressionScore = request.DepressionScore,
-                ExamPressure = request.ExamPressure,
-                StudyHoursPerDay = request.StudyHoursPerDay,
-                SleepHours = request.SleepHours,
-                SocialSupport = request.SocialSupport,
-                FinancialStress = request.FinancialStress,
-                FamilyExpectation = request.FamilyExpectation,
-                PhysicalActivity = request.PhysicalActivity
+                StressLevel = request.StressLevel!.Value,
+                AnxietyScore = request.AnxietyScore!.Value,
+                DepressionScore = request.DepressionScore!.Value,
+                ExamPressure = request.ExamPressure!.Value,
+                StudyHoursPerDay = request.StudyHoursPerDay!.Value,
+                SleepHours = request.SleepHours!.Value,
+                SocialSupport = request.SocialSupport!.Value,
+                FinancialStress = request.FinancialStress!.Value,
+                FamilyExpectation = request.FamilyExpectation!.Value,
+                PhysicalActivity = request.PhysicalActivity!.Value
             },
             cancellationToken);
 
@@ -84,18 +89,8 @@ public sealed class AssessmentService : IAssessmentService
             throw new KeyNotFoundException("User was not found.");
 
         // Recheck the cooldown after acquiring the user lock.
-        var latestAssessment = await _context.Assessments
-            .Where(a => a.UserId == userId)
-            .OrderByDescending(a => a.CreatedAt)
-            .FirstOrDefaultAsync(cancellationToken);
-
         var nowUtc = _clock.UtcNow;
-
-        if (latestAssessment is not null &&
-            nowUtc - latestAssessment.CreatedAt < TimeSpan.FromDays(7))
-        {
-            throw ApiException.AssessmentCooldown();
-        }
+        await EnsureNotInCooldownAsync(userId, nowUtc, cancellationToken);
 
         var localDate = TimeZoneHelper.GetLocalDate(
             nowUtc,
@@ -106,16 +101,16 @@ public sealed class AssessmentService : IAssessmentService
             Id = Guid.NewGuid(),
             UserId = userId,
 
-            StressLevel = request.StressLevel,
-            AnxietyScore = request.AnxietyScore,
-            DepressionScore = request.DepressionScore,
-            ExamPressure = request.ExamPressure,
-            StudyHoursPerDay = request.StudyHoursPerDay,
-            SleepHours = request.SleepHours,
-            SocialSupport = request.SocialSupport,
-            FinancialStress = request.FinancialStress,
-            FamilyExpectation = request.FamilyExpectation,
-            PhysicalActivity = request.PhysicalActivity,
+            StressLevel = request.StressLevel!.Value,
+            AnxietyScore = request.AnxietyScore!.Value,
+            DepressionScore = request.DepressionScore!.Value,
+            ExamPressure = request.ExamPressure!.Value,
+            StudyHoursPerDay = request.StudyHoursPerDay!.Value,
+            SleepHours = request.SleepHours!.Value,
+            SocialSupport = request.SocialSupport!.Value,
+            FinancialStress = request.FinancialStress!.Value,
+            FamilyExpectation = request.FamilyExpectation!.Value,
+            PhysicalActivity = request.PhysicalActivity!.Value,
 
             RiskLevel = prediction.RiskLevel,
             ModelVersion = prediction.ModelVersion,
@@ -140,18 +135,37 @@ public sealed class AssessmentService : IAssessmentService
         };
     }
 
+    private async Task EnsureNotInCooldownAsync(
+        Guid userId,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
+    {
+        var latestCreatedAt = await _context.Assessments
+            .AsNoTracking()
+            .Where(a => a.UserId == userId)
+            .OrderByDescending(a => a.CreatedAt)
+            .Select(a => (DateTime?)a.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (latestCreatedAt is not null &&
+            nowUtc - latestCreatedAt.Value < CooldownPeriod)
+        {
+            throw ApiException.AssessmentCooldown();
+        }
+    }
+
     private void ValidateFeatures(CreateAssessmentRequest request)
     {
-        Validate("stress_level", request.StressLevel, _limits.StressLevel);
-        Validate("anxiety_score", request.AnxietyScore, _limits.AnxietyScore);
-        Validate("depression_score", request.DepressionScore, _limits.DepressionScore);
-        Validate("exam_pressure", request.ExamPressure, _limits.ExamPressure);
-        Validate("study_hours_per_day", request.StudyHoursPerDay, _limits.StudyHoursPerDay);
-        Validate("sleep_hours", request.SleepHours, _limits.SleepHours);
-        Validate("social_support", request.SocialSupport, _limits.SocialSupport);
-        Validate("financial_stress", request.FinancialStress, _limits.FinancialStress);
-        Validate("family_expectation", request.FamilyExpectation, _limits.FamilyExpectation);
-        Validate("physical_activity", request.PhysicalActivity, _limits.PhysicalActivity);
+        Validate("stress_level", request.StressLevel!.Value, _limits.StressLevel);
+        Validate("anxiety_score", request.AnxietyScore!.Value, _limits.AnxietyScore);
+        Validate("depression_score", request.DepressionScore!.Value, _limits.DepressionScore);
+        Validate("exam_pressure", request.ExamPressure!.Value, _limits.ExamPressure);
+        Validate("study_hours_per_day", request.StudyHoursPerDay!.Value, _limits.StudyHoursPerDay);
+        Validate("sleep_hours", request.SleepHours!.Value, _limits.SleepHours);
+        Validate("social_support", request.SocialSupport!.Value, _limits.SocialSupport);
+        Validate("financial_stress", request.FinancialStress!.Value, _limits.FinancialStress);
+        Validate("family_expectation", request.FamilyExpectation!.Value, _limits.FamilyExpectation);
+        Validate("physical_activity", request.PhysicalActivity!.Value, _limits.PhysicalActivity);
     }
 
     private static void Validate(

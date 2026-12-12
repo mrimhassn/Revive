@@ -22,7 +22,7 @@ dependency of the backend and must never be called directly by Flutter.
 | Backend HTTP (local machine) | `http://localhost:5105` |
 | Swagger (Development only) | `http://localhost:5105/swagger` |
 | Database | SQL Server LocalDB, database `ReViveDB` |
-| ML service (internal only) | `http://localhost:8000` |
+| ML service (internal only) | `http://127.0.0.1:8000` |
 | JWT lifetime | 24 hours by default (`Jwt:AccessTokenLifetimeHours`) |
 
 Run the backend:
@@ -31,11 +31,10 @@ Run the backend:
 dotnet run --launch-profile http
 ```
 
-The `http` profile listens on `http://localhost:5105` and does not redirect to
-HTTPS. Use it for local mobile testing. The `https` profile also binds
-`https://localhost:7255` and causes HTTP requests to be redirected; many HTTP
-clients drop the `Authorization` header on redirect, which then produces a
-misleading `401`. See section 12.
+The `http` profile listens on `http://localhost:5105`. In `Development`,
+`UseHttpsRedirection()` is skipped so HTTP requests do not redirect to HTTPS
+(even when the `https` profile also binds `https://localhost:7255`). Non-Development
+environments keep HTTPS redirection enabled. See section 12.
 
 ### Android emulator
 
@@ -144,13 +143,15 @@ Common `code` values:
 | 503 | `ml_service_timeout` | ML service exceeded the configured timeout |
 | 500 | `server_error` | Unexpected server error |
 
-A few framework-generated responses (for example an unmatched route or an
-unsupported method) may not include the `code` extension. Always fall back to
-the HTTP status code.
+Framework-generated `404` and `405` responses (for example an unmatched route
+or an unsupported HTTP method) also include the `code` extension (`not_found`
+and `method_not_allowed`). For any other framework-generated status without
+`code`, fall back to the HTTP status code.
 
-Unknown-property policy: `POST /api/auth/register` and `POST /api/auth/login`
-reject unknown properties with `400 validation_error`. Profile, daily-log, and
-assessment requests ignore unknown properties. Send only documented fields.
+Unknown-property policy: all JSON request endpoints (`POST /api/auth/register`,
+`POST /api/auth/login`, `PUT /api/Profile/me`, `POST /api/logs`, and
+`POST /api/Assessments`) reject unknown properties with `400 validation_error`.
+Send only documented fields.
 
 ---
 
@@ -284,7 +285,8 @@ same `invalid_credentials` response for an unknown email and a wrong password.
 
 All five fields are required by the DTO. `full_name` 2–100 characters, `age`
 18–60, `academic_year` 1–4, `time_zone_id` at most 64 characters. Unknown
-properties are ignored. An unknown time zone is normalised to `UTC`.
+properties are rejected with `400 validation_error`. An unknown time zone is
+normalised to `UTC`.
 
 **Response: `200 OK`** with the updated profile.
 
@@ -319,10 +321,12 @@ it creates today's log or updates the existing one.
 | `tasks_count` | 0 or greater |
 | `notes` | Optional, at most 500 characters |
 
-Numeric fields other than `mood` default to `0` when omitted; `mood` has no
-default inside the valid range, so omitting it produces `400 validation_error`.
-Send all fields explicitly to avoid ambiguity. Client-supplied `user_id` and
-`local_date` are ignored.
+All five numeric fields (`mood`, `sleep_hours`, `study_hours`, `stress_level`,
+`tasks_count`) are required; omitting any of them or sending `null` returns
+`400 validation_error` under that field's `snake_case` key. An explicit `0` is
+valid for all numeric fields except `mood` (which must be `1–5`). Unknown
+properties (such as `user_id` or `local_date`) are rejected with
+`400 validation_error`.
 
 **Response:** `201 Created` on first submission, `200 OK` on same-day update.
 Both return the log:
@@ -417,21 +421,36 @@ Calling the dashboard also evaluates alerts, so it may create a `daily_log` or
 | `anxiety_score` | 0–10 |
 | `depression_score` | 0–10 |
 | `exam_pressure` | 0–10 |
-| `study_hours_per_day` | 0–10 |
-| `sleep_hours` | 0–10 |
+| `study_hours_per_day` | 0–24 |
+| `sleep_hours` | 0–24 |
 | `social_support` | 0–10 |
 | `financial_stress` | 0–10 |
 | `family_expectation` | 0–10 |
-| `physical_activity` | 0–10 |
+| `physical_activity` | 0–10 (0–10 activity score) |
 
 Rules:
 
-- Each of the ten properties **must be present** in the JSON object.
-  `[JsonRequired]` is applied; a missing property returns `400 validation_error`
-  and the ML service is not called.
+- Each of the ten properties **must be present** and non-null in the JSON
+  object (`[Required]` on nullable `double?` properties). Omitting a property or
+  sending `null` returns `400 validation_error` under that field's `snake_case`
+  key and the ML service is not called:
+
+  ```json
+  {
+    "type": "about:blank",
+    "title": "Validation failed",
+    "status": 400,
+    "detail": "One or more fields are invalid.",
+    "code": "validation_error",
+    "errors": {
+      "stress_level": ["Required."]
+    }
+  }
+  ```
+
 - An explicitly supplied `0` is valid.
-- `null`, a non-number, a non-finite value, or a value outside 0–10 returns
-  `400 validation_error`. Out-of-range errors include a snake_case field key,
+- A non-number, a non-finite value, or an out-of-range value returns
+  `400 validation_error`. Out-of-range errors include a `snake_case` field key,
   for example:
 
   ```json
@@ -447,14 +466,25 @@ Rules:
   }
   ```
 
-  A missing-field error is produced by JSON deserialization and is reported
-  under a general `request` key rather than per field. The client should treat
-  any `400 validation_error` as a blocking input error and ensure all ten
-  fields are sent.
-- Extra unknown properties are ignored.
-- The backend uses the agreed **0–10** ranges for `study_hours_per_day` and
-  `sleep_hours`. The ML service also accepts 0–24 for those two fields, but the
-  backend is the contract Flutter must follow. Send 0–10.
+- Unknown properties are rejected with `400 validation_error` (reported under the
+  unknown property key or `request` depending on the JSON deserialization
+  error):
+
+  ```json
+  {
+    "type": "about:blank",
+    "title": "Validation failed",
+    "status": 400,
+    "detail": "One or more fields are invalid.",
+    "code": "validation_error",
+    "errors": {
+      "extra_field": ["The value is invalid, has the wrong type, or is not an allowed property."]
+    }
+  }
+  ```
+- Both the backend and the ML service accept **0–24** for `study_hours_per_day`
+  and `sleep_hours`, and **0–10** for all other features. Send values in those
+  ranges.
 
 ### 8.2 Response
 
@@ -489,8 +519,9 @@ returns:
 }
 ```
 
-The backend calls the ML service before the cooldown check, so a cooldown
-response can still cost one ML round trip.
+The backend checks the cooldown before calling the ML service, so a user in
+cooldown receives `409 assessment_cooldown` without calling the ML service
+(even if the ML service is down).
 
 ### 8.4 ML dependency errors
 
@@ -541,6 +572,10 @@ Items are ordered by `display_order`, then `id`.
   the content owner.
 - The content is general wellbeing information, not medical advice or an
   emergency service. Display the safety notice in the app.
+- Note: `guidance_seed.json` fields `conditions`, `priority`, `max_items`,
+  `is_active`, and `disclaimer` are not currently applied by `GET /api/guidance`;
+  guidance is filtered only by the user's latest `risk_level` and optional
+  `category`.
 
 ---
 
@@ -667,12 +702,10 @@ Do not log tokens, passwords, or full assessment payloads in production builds.
 
 ## 12. Local networking and HTTPS notes
 
-- Use the `http` launch profile (`http://localhost:5105`) for local development.
-  It does not redirect.
-- The `https` profile also binds `http://localhost:5105` and redirects it to
-  `https://localhost:7255`. Many clients drop `Authorization` on that redirect.
-  If you must use HTTPS locally, call the HTTPS URL directly and trust the
-  development certificate.
+- In `Development`, `UseHttpsRedirection()` is skipped, so `http://localhost:5105`
+  does not redirect to HTTPS under either launch profile. Non-Development
+  environments keep HTTPS redirection enabled; call HTTPS directly in staging/production
+  so clients do not drop the `Authorization` header on redirect.
 - Android emulator: `http://10.0.2.2:5105`.
 - Physical device: host LAN IP, API bound to `0.0.0.0`, firewall open.
 - iOS simulator can use `http://localhost:5105`; a physical iPhone needs the
@@ -697,9 +730,9 @@ Do not log tokens, passwords, or full assessment payloads in production builds.
 | Missing assessment fields are rejected | Always send all ten feature values |
 | Explicit `0` is valid | Do not use `0` as an "unset" sentinel in the UI; require a real selection |
 | Guidance is preliminary content | Show the non-diagnostic safety notice and allow content updates |
-| Some framework 404/405 bodies lack `code` | Fall back to HTTP status |
-| Client-supplied log date/user id are ignored | Use the server-returned `local_date` and `id` |
-| HTTPS HTTP→HTTPS redirect can drop auth | Use the HTTP profile locally, or call HTTPS directly |
+| Framework 404/405 include `code` | `not_found` / `method_not_allowed`; fall back to HTTP status for others |
+| Unknown JSON fields are rejected | Send only documented fields on all endpoints |
+| HTTPS redirect skipped in Development | Non-Development environments still redirect HTTP→HTTPS; call HTTPS directly |
 
 ---
 
@@ -718,4 +751,5 @@ family_expectation
 physical_activity
 ```
 
-All ten are required, finite numbers in the range **0–10**.
+All ten are required, finite numbers: `study_hours_per_day` and `sleep_hours`
+must be in **0–24**, and the remaining eight features must be in **0–10**.

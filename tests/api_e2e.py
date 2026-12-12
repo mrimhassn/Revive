@@ -2811,12 +2811,13 @@ def run_security(runner: Runner) -> None:
         assert status == 200, f"numeric strings should coerce: {status}: {body}"
         assert body["age"] == 21 and body["academic_year"] == 3, f"{body}"
 
-        # Documented finding: unknown properties are ignored here.
+        # Unknown properties are rejected with 400 validation_error.
         status, body = runner.api(
             "PUT", "/api/profile/me", {**auth_body, "unexpected": True},
             token=auth_token,
         )
-        assert status == 200, f"unknown profile property should be ignored: {body}"
+        assert status == 400, f"unknown profile property should be rejected: {status}: {body}"
+        assert body.get("code") == "validation_error", f"unexpected body: {body}"
 
     # ---- VAL-04: daily log validation ---------------------------------
     log_base = {
@@ -2963,8 +2964,10 @@ def run_security(runner: Runner) -> None:
             )
             assert status == expected, f"{label}: expected {expected}, got {status}: {body}"
             assert body.get("status") == expected, f"{label}: {body}"
-            # Documented finding: framework-generated 404/405 omit `code`.
-            assert body.get("code") is None, f"{label}: now has a code: {body}"
+            expected_code = "not_found" if expected == 404 else "method_not_allowed"
+            assert body.get("code") == expected_code, (
+                f"{label}: expected code={expected_code!r}, got {body}"
+            )
             if allow:
                 assert header_value(headers, "Allow") == allow, (
                     f"{label}: unexpected Allow header"
@@ -3015,21 +3018,17 @@ def run_security(runner: Runner) -> None:
             f"invalid time zone should fall back to UTC: {profile}"
         )
 
-    # ---- VAL-10: unknown properties are ignored on profile and logs ---
-    def unknown_properties_ignored_per_policy() -> None:
-        # Register/login reject unknown properties; profile, daily-log, and
-        # assessment requests ignore them (documented per-endpoint policy).
+    # ---- VAL-10: unknown properties are rejected on profile and logs --
+    def unknown_properties_rejected() -> None:
+        # All request DTOs reject unknown properties with 400 validation_error.
         status, body = runner.api(
             "PUT",
             "/api/profile/me",
             {**auth_body, "unexpected": True},
             token=unknown_props_token,
         )
-        assert status == 200, f"profile: {status}: {body}"
-        assert body["id"] == unknown_props["user"]["id"], f"{body}"
-        assert "unexpected" not in body, (
-            f"profile echoed an unknown property: {body}"
-        )
+        assert status == 400, f"profile: expected 400, got {status}: {body}"
+        assert body.get("code") == "validation_error", f"profile: {body}"
 
         log_payload = {
             **log_base,
@@ -3040,12 +3039,14 @@ def run_security(runner: Runner) -> None:
         status, body = runner.api(
             "POST", "/api/logs", log_payload, token=unknown_props_token
         )
-        assert status == 201, f"log: {status}: {body}"
-        assert "unexpected" not in body and "user_id" not in body, (
-            f"log echoed an unknown property: {body}"
+        assert status == 400, f"log: expected 400, got {status}: {body}"
+        assert body.get("code") == "validation_error", f"log: {body}"
+
+        # Ensure client-sent user_id / local_date were never stored.
+        status, logs = runner.api("GET", "/api/logs", token=unknown_props_token)
+        assert status == 200 and logs == [], (
+            f"rejected log payload must not persist user_id/local_date: {status}: {logs}"
         )
-        assert body["local_date"] != "1999-01-01", f"{body}"
-        assert body["mood"] == log_base["mood"], f"{body}"
 
     runner.test(
         "VAL-01 registration validation matrix", registration_validation_matrix
@@ -3069,7 +3070,7 @@ def run_security(runner: Runner) -> None:
         unsupported_media_type_documented,
     )
     runner.test(
-        "VAL-08 framework 404/405 omit error code (documented finding)",
+        "VAL-08 framework 404/405 include error code",
         routing_and_method_errors_documented,
     )
     runner.test(
@@ -3077,8 +3078,8 @@ def run_security(runner: Runner) -> None:
         invalid_timezone_defaults_to_utc,
     )
     runner.test(
-        "VAL-10 unknown properties ignored on profile and logs (documented policy)",
-        unknown_properties_ignored_per_policy,
+        "VAL-10 unknown properties rejected on profile and logs",
+        unknown_properties_rejected,
     )
 
     # ---- ERR-01: standard error problem shape -------------------------

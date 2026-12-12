@@ -1,6 +1,7 @@
 ﻿
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using ReVive.Common.Constants;
@@ -11,6 +12,10 @@ namespace ReVive.Services.Ml;
 
 public class MlClient : IMlClient
 {
+    private const int MaxErrorBodyBytes = 4096;
+    private const int MaxLoggedTextLength = 300;
+    private const int MaxLoggedFields = 10;
+
     private readonly HttpClient _httpClient;
     private readonly ILogger<MlClient> _logger;
 
@@ -70,9 +75,16 @@ public class MlClient : IMlClient
         {
             if (!response.IsSuccessStatusCode)
             {
+                var summary = await TryReadErrorSummaryAsync(
+                    response,
+                    cancellationToken);
+
                 _logger.LogWarning(
-                    "ML service returned HTTP status {StatusCode}.",
-                    (int)response.StatusCode);
+                    "ML service returned HTTP status {StatusCode}. error={Error} detail={Detail} fields={Fields}",
+                    (int)response.StatusCode,
+                    summary.Error ?? "(none)",
+                    summary.Detail ?? "(none)",
+                    summary.Fields ?? "(none)");
 
                 if (response.StatusCode == HttpStatusCode.ServiceUnavailable)
                 {
@@ -136,5 +148,113 @@ public class MlClient : IMlClient
         return riskLevel is RiskLevels.Low
             or RiskLevels.Medium
             or RiskLevels.High;
+    }
+
+    private static async Task<(string? Error, string? Detail, string? Fields)> TryReadErrorSummaryAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        string rawBody;
+        try
+        {
+            await using var stream = await response.Content.ReadAsStreamAsync(
+                cancellationToken);
+            var buffer = new byte[MaxErrorBodyBytes];
+            var totalRead = 0;
+
+            while (totalRead < buffer.Length)
+            {
+                var read = await stream.ReadAsync(
+                    buffer.AsMemory(totalRead, buffer.Length - totalRead),
+                    cancellationToken);
+                if (read == 0)
+                    break;
+                totalRead += read;
+            }
+
+            if (totalRead == 0)
+                return (null, null, null);
+
+            rawBody = Encoding.UTF8.GetString(buffer, 0, totalRead);
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            return (null, null, null);
+        }
+
+        try
+        {
+            using var doc = JsonDocument.Parse(rawBody);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+                return (null, null, null);
+
+            var root = doc.RootElement;
+            var error = ReadTruncatedString(root, "error");
+            var detail = ReadTruncatedString(root, "detail");
+            var fields = ReadFieldsSummary(root);
+
+            return (error, detail, fields);
+        }
+        catch (JsonException)
+        {
+            return (null, null, null);
+        }
+    }
+
+    private static string? ReadTruncatedString(JsonElement root, string propertyName)
+    {
+        if (!root.TryGetProperty(propertyName, out var prop) ||
+            prop.ValueKind != JsonValueKind.String)
+        {
+            return null;
+        }
+
+        return Truncate(prop.GetString(), MaxLoggedTextLength);
+    }
+
+    private static string? ReadFieldsSummary(JsonElement root)
+    {
+        if (!root.TryGetProperty("fields", out var fieldsProp) ||
+            fieldsProp.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        var parts = new List<string>();
+        foreach (var item in fieldsProp.EnumerateArray())
+        {
+            if (parts.Count >= MaxLoggedFields)
+                break;
+
+            if (item.ValueKind != JsonValueKind.Object)
+                continue;
+
+            var field = ReadTruncatedString(item, "field") ?? "?";
+            var message = ReadTruncatedString(item, "message") ?? "?";
+            var type = ReadTruncatedString(item, "type");
+
+            parts.Add(type is null
+                ? $"{field}: {message}"
+                : $"{field}: {message} ({type})");
+        }
+
+        return parts.Count == 0
+            ? null
+            : Truncate(string.Join("; ", parts), MaxLoggedTextLength);
+    }
+
+    private static string? Truncate(string? value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value))
+            return value;
+
+        return value.Length <= maxLength
+            ? value
+            : value[..maxLength] + "...";
     }
 }

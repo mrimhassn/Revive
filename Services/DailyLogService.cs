@@ -189,11 +189,11 @@ public sealed class DailyLogService : IDailyLogService
         UpsertDailyLogRequest request,
         DateTime now)
     {
-        log.Mood = request.Mood;
-        log.SleepHours = request.SleepHours;
-        log.StudyHours = request.StudyHours;
-        log.StressLevel = request.StressLevel;
-        log.TasksCount = request.TasksCount;
+        log.Mood = request.Mood!.Value;
+        log.SleepHours = request.SleepHours!.Value;
+        log.StudyHours = request.StudyHours!.Value;
+        log.StressLevel = request.StressLevel!.Value;
+        log.TasksCount = request.TasksCount!.Value;
         log.Notes = request.Notes;
         log.SubmittedAt = now;
     }

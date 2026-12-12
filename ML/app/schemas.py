@@ -86,7 +86,7 @@ class PredictRequest(BaseModel):
         ...,
         ge=0,
         le=10,
-        description="Physical activity level (days per week).",
+        description="0-10 activity score.",
         examples=[2.0],
     )
 

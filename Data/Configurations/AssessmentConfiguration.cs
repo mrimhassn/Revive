@@ -9,7 +9,7 @@ public class AssessmentConfiguration : IEntityTypeConfiguration<Assessment>
 {
     public void Configure(EntityTypeBuilder<Assessment> builder)
     {
-        // All 10 model features must be between 0 and 10.
+        // Model features: 0-10 for score/rating fields; 0-24 for daily hour fields.
         builder.ToTable("Assessments", t =>
         {
             t.HasCheckConstraint(
@@ -30,11 +30,11 @@ public class AssessmentConfiguration : IEntityTypeConfiguration<Assessment>
 
             t.HasCheckConstraint(
                 "CK_Assessments_StudyHoursPerDay",
-                "[StudyHoursPerDay] >= 0 AND [StudyHoursPerDay] <= 10");
+                "[StudyHoursPerDay] >= 0 AND [StudyHoursPerDay] <= 24");
 
             t.HasCheckConstraint(
                 "CK_Assessments_SleepHours",
-                "[SleepHours] >= 0 AND [SleepHours] <= 10");
+                "[SleepHours] >= 0 AND [SleepHours] <= 24");
 
             t.HasCheckConstraint(
                 "CK_Assessments_SocialSupport",
