@@ -88,6 +88,7 @@ The machine learning research, exploratory analysis, and inference service live 
 | Regression | KNN | `0.8594` | `0.6221` | `0.1807` |
 
 - **Why Classification Won:** Because `High` risk represents only `1.5%` of students, regression models achieved higher overall accuracy (`~86–87%`) by favoring the majority `Low` class while missing most `High`-risk cases (`10.8%–18.1%` recall). Direct classification with class balancing raised High-risk recall to **`82.3%–87.6%`**.
+- **Why We Selected ANN (MLP Classifier):** In a burnout early-warning system, missing a genuinely `High`-risk student (false negative) is far riskier than a false alarm. While LightGBM (`0.6387`) and XGBoost (`0.6361`) scored slightly higher on Macro F1, **ANN achieved the highest High-Risk Recall (`87.6%` / `0.8760`)** across all evaluated models while maintaining `79.27%` overall accuracy—making it the safest choice for identifying at-risk students.
 - **Hyperparameter Tuning:** Tuned top classifiers with `GridSearchCV` (Logistic Regression, best CV Macro F1 `0.633`) and `RandomizedSearchCV` (`n_iter=8`, LightGBM best CV Macro F1 `0.6813`, XGBoost) using 3-fold `StratifiedKFold` (`random_state=42`).
 
 #### Macro F1 & High-Risk Recall Comparison
