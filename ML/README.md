@@ -138,8 +138,8 @@ curl -sS http://127.0.0.1:8000/health
   "version": "1.0.0",
   "model": {
     "loaded": true,
-    "family": "LightGBM",
-    "version": "1.0.0",
+    "family": "ANN",
+    "version": "2.0.0",
     "feature_count": 10,
     "classes": ["Low", "Medium", "High"]
   }
@@ -168,7 +168,7 @@ curl -sS -X POST http://127.0.0.1:8000/predict \
 ```json
 {
   "risk_level": "Medium",
-  "model_version": "1.0.0"
+  "model_version": "2.0.0"
 }
 ```
 
