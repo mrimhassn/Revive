@@ -52,31 +52,52 @@ The product interface, user flows, and component system were designed in **Figma
 
 ## Stage 2: EDA & Modeling (`ML/`)
 
-The machine learning pipeline and inference service live under [`ML/`](ML/).
+The machine learning research, exploratory analysis, and inference service live under [`ML/`](ML/).
 
-### Exploratory Data Analysis & Model Training
-- **Dataset:** `1,000,000` student records with `20` columns (`0` missing values, `0` duplicate rows).
-- **Notebooks:**
-  - [`ML/notebooks/eda.ipynb`](ML/notebooks/eda.ipynb) — Data quality checks, feature distributions, correlation analysis, and leakage/imbalance assessment.
-  - [`ML/notebooks/modeling.ipynb`](ML/notebooks/modeling.ipynb) — End-to-end training and comparison of **Classification** (`risk_level`) vs. **Regression** (`burnout_score` thresholded into risk tiers) across Logistic/Linear Regression, KNN, LightGBM, ANN (MLP), and XGBoost.
-- **Pre-processing & Split:**
-  - Selected **10 numeric assessment features**: `stress_level`, `anxiety_score`, `depression_score`, `exam_pressure`, `study_hours_per_day`, `sleep_hours`, `social_support`, `financial_stress`, `family_expectation`, and `physical_activity`.
-  - Applied `StandardScaler` inside scikit-learn `Pipeline` for linear/distance-based/neural models.
-  - **80% / 20% Train-Test Split** (`800,000` train / `200,000` test, `test_size=0.2`, `stratify=y_class`, `random_state=42`).
-- **Classification vs. Regression Finding:**
-  - Regression pipelines achieved higher raw accuracy (`~86–87%`) but poor High-risk recall (`11–29%`) due to class imbalance.
-  - Direct classification with class balancing achieved `82–88%` High-risk recall, making it much safer for burnout early warning.
-- **Hyperparameter Tuning:**
-  - Tuned top classifiers with `GridSearchCV` (Logistic Regression) and `RandomizedSearchCV` (`n_iter=8`, LightGBM & XGBoost) using 3-fold `StratifiedKFold` (`random_state=42`) optimizing `f1_macro`.
+### 1. Exploratory Data Analysis ([`ML/notebooks/eda.ipynb`](ML/notebooks/eda.ipynb))
+- **Dataset:** `1,000,000` student records across `20` columns with **`0` missing values** and **`0` duplicate rows**.
+- **Target & Class Imbalance:** `risk_level` is heavily imbalanced across the `200,000`-sample test set (`Low`: `153,329` / `76.7%`, `Medium`: `43,655` / `21.8%`, `High`: `3,016` / `1.5%`), which motivated stratified splitting and class-balanced training.
+- **Leakage Prevention:** Outcome-related columns (`burnout_score`, `mental_health_index`, `dropout_risk`) were excluded from input features so the model only uses the **10 self-reported assessment features**:
+  `stress_level`, `anxiety_score`, `depression_score`, `exam_pressure`, `study_hours_per_day`, `sleep_hours`, `social_support`, `financial_stress`, `family_expectation`, and `physical_activity`.
+- **Key Drivers:** `stress_level`, `anxiety_score`, `depression_score`, and `exam_pressure` show the strongest positive correlation with burnout, while `sleep_hours` and `social_support` show clear negative correlation.
+
+| Class & Demographic Distributions | Full Feature Correlation Heatmap |
+|---|---|
+| ![Class and Demographic Distribution](ML/notebooks/eda_class_distribution.png) | ![Correlation Heatmap](ML/notebooks/eda_correlation_heatmap.png) |
 
 #### Feature Correlation with `burnout_score`
 ![Correlation with burnout_score](ML/notebooks/burnout_correlation.png)
 
-### Selected Model & Inference Service
-- **Selected Model:** **ANN (MLP Classifier)** — chosen for achieving the highest High-risk recall (`87.6%`) in [`ML/notebooks/modeling.ipynb`](ML/notebooks/modeling.ipynb):
-  - **Accuracy:** `79.27%` (`0.7927`)
-  - **Macro F1:** `0.6138`
-  - **High-Risk Recall:** `87.6%` (`0.876`)
+### 2. Modeling & Classification vs. Regression ([`ML/notebooks/modeling.ipynb`](ML/notebooks/modeling.ipynb))
+- **Pre-processing & Split:**
+  - Applied `StandardScaler` inside scikit-learn `Pipeline` for linear, distance-based (KNN), and neural (ANN) models.
+  - **80% / 20% Stratified Split:** `800,000` training rows / `200,000` test rows (`test_size=0.2`, `stratify=y_class`, `random_state=42`).
+- **Two Approaches Compared:**
+  1. **Direct Classification (`risk_level`):** Trained Logistic Regression, KNN, LightGBM, ANN (MLP), and XGBoost.
+  2. **Thresholded Regression (`burnout_score` → risk tier):** Trained Linear Regression (`R² = 0.7240`, `MAE = 0.6640`) and KNN Regressor (`R² = 0.7117`, `MAE = 0.6799`).
+- **Benchmark Results (Test Set — `200,000` samples):**
+
+| Approach | Model Family | Accuracy | Macro F1 | High-Risk Recall |
+|---|---|---:|---:|---:|
+| Classification | Logistic / Linear | `0.8060` | `0.6326` | `0.8481` |
+| Classification | KNN | `0.8562` | `0.6246` | `0.1983` |
+| Classification | LightGBM | `0.8038` | `0.6387` | `0.8233` |
+| **Classification** | **ANN (Selected)** | **`0.7927`** | **`0.6138`** | **`0.8760`** |
+| Classification | XGBoost | `0.8025` | `0.6361` | `0.8259` |
+| Regression | Logistic / Linear | `0.8655` | `0.5965` | `0.1078` |
+| Regression | KNN | `0.8594` | `0.6221` | `0.1807` |
+
+- **Why Classification Won:** Because `High` risk represents only `1.5%` of students, regression models achieved higher overall accuracy (`~86–87%`) by favoring the majority `Low` class while missing most `High`-risk cases (`10.8%–18.1%` recall). Direct classification with class balancing raised High-risk recall to **`82.3%–87.6%`**.
+- **Hyperparameter Tuning:** Tuned top classifiers with `GridSearchCV` (Logistic Regression, best CV Macro F1 `0.633`) and `RandomizedSearchCV` (`n_iter=8`, LightGBM best CV Macro F1 `0.6813`, XGBoost) using 3-fold `StratifiedKFold` (`random_state=42`).
+
+#### Macro F1 & High-Risk Recall Comparison
+![Model Comparison](ML/notebooks/model_comparison.png)
+
+#### Confusion Matrices Across All Evaluated Models
+![Confusion Matrices](ML/notebooks/confusion_matrices.png)
+
+### 3. Selected Model & FastAPI Inference Service
+- **Selected Production Model:** **ANN (MLP Classifier)** — chosen for achieving the highest **High-risk recall (`87.6%`)** with `79.27%` accuracy and `0.6138` Macro F1, minimizing missed high-risk burnout cases.
 - **Service Contract:** Built with **FastAPI**, **Uvicorn**, and **Pydantic** (`extra="forbid"`, `allow_inf_nan=False`, strict range validation):
   - `GET /health` — Model readiness & metadata check
   - `POST /predict` — Returns `risk_level` (`Low` / `Medium` / `High`), class probabilities, and `model_version`
