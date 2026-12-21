@@ -88,8 +88,8 @@ Returns `200` when the model is loaded and `503` when it is not.
   "version": "1.0.0",
   "model": {
     "loaded": true,
-    "family": "LightGBM",
-    "version": "1.0.0",
+    "family": "ANN",
+    "version": "2.0.0",
     "feature_count": 10,
     "classes": ["Low", "Medium", "High"]
   }

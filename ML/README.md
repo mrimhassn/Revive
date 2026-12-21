@@ -34,8 +34,8 @@ ML/
 | Item | Value |
 |---|---|
 | Artifact | `models/burnout_classifier.joblib` |
-| Model family | LightGBM (`LGBMClassifier` inside a scikit-learn pipeline) |
-| Model version | `1.0.0` (from `models/model_metadata.json`) |
+| Model family | ANN (`MLPClassifier` with `StandardScaler` inside a scikit-learn pipeline) |
+| Model version | `2.0.0` (from `models/model_metadata.json`) |
 | Classes | `0 = Low`, `1 = Medium`, `2 = High` |
 | Features | 10 numeric features, in the exact order below |
 
