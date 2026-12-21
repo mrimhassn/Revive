@@ -69,6 +69,9 @@ The machine learning pipeline and inference service live under [`ML/`](ML/).
 - **Hyperparameter Tuning:**
   - Tuned top classifiers with `GridSearchCV` (Logistic Regression) and `RandomizedSearchCV` (`n_iter=8`, LightGBM & XGBoost) using 3-fold `StratifiedKFold` (`random_state=42`) optimizing `f1_macro`.
 
+#### Feature Correlation with `burnout_score`
+![Correlation with burnout_score](ML/notebooks/burnout_correlation.png)
+
 ### Selected Model & Inference Service
 - **Selected Model:** **ANN (MLP Classifier)** — chosen for achieving the highest High-risk recall (`87.6%`) in [`ML/notebooks/modeling.ipynb`](ML/notebooks/modeling.ipynb):
   - **Accuracy:** `79.27%` (`0.7927`)
