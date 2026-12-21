@@ -10,9 +10,9 @@
 
 ```mermaid
 flowchart LR
-    A["Flutter Mobile App\n(Dart, Riverpod, GoRouter, Dio)"] -->|HTTPS / JWT| B["ASP.NET Core Backend\n(.NET 10, EF Core)"]
-    B -->|EF Core / T-SQL| C[("SQL Server\n(ReViveDB)")]
-    B -->|HTTP POST /predict| D["ML Inference Service\n(FastAPI, ANN Classifier)"]
+    A["Flutter Mobile App<br/>Dart, Riverpod, GoRouter, Dio"] -->|"HTTPS / JWT"| B["ASP.NET Core Backend<br/>.NET 10, EF Core"]
+    B -->|"EF Core / T-SQL"| C[("SQL Server<br/>ReViveDB")]
+    B -->|"HTTP POST /predict"| D["ML Inference Service<br/>FastAPI, ANN Classifier"]
 ```
 
 - **Flutter** communicates exclusively with the **ASP.NET Core** backend (never directly with the ML service).
