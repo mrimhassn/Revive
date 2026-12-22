@@ -61,10 +61,6 @@ The machine learning research, exploratory analysis, and inference service live 
   `stress_level`, `anxiety_score`, `depression_score`, `exam_pressure`, `study_hours_per_day`, `sleep_hours`, `social_support`, `financial_stress`, `family_expectation`, and `physical_activity`.
 - **Key Drivers:** `stress_level`, `anxiety_score`, `depression_score`, and `exam_pressure` show the strongest positive correlation with burnout, while `sleep_hours` and `social_support` show clear negative correlation.
 
-| Class & Demographic Distributions | Full Feature Correlation Heatmap |
-|---|---|
-| ![Class and Demographic Distribution](ML/notebooks/eda_class_distribution.png) | ![Correlation Heatmap](ML/notebooks/eda_correlation_heatmap.png) |
-
 #### Feature Correlation with `burnout_score`
 ![Correlation with burnout_score](ML/notebooks/burnout_correlation.png)
 
@@ -113,19 +109,15 @@ Full software requirements, API specifications, and UML/database diagrams are do
 #### Entity Relationship Diagram (ERD)
 ![ReVive ERD](Analysis/Database_Design/ERD.png)
 
-#### System Use Case & State Diagrams
-| Use Case Diagram | State Diagram |
-|---|---|
-| ![Use Case Diagram](Analysis/System_Design/Use_Case/Use_Case.png) | ![State Diagram](Analysis/System_Design/State/State.png) |
+#### Use Case Diagram
+Illustrates the primary interactions between the Student actor and the ReVive system across authentication, profile management, burnout assessments, daily check-ins, alerts, progress history, and wellness guidance.
 
-#### Core Workflows
-| Flow A: Authentication | Flow B: Assessment & Prediction |
-|---|---|
-| ![Flow A Authentication](Analysis/System_Design/Workflow/Flow%20A_%20Authenticationo.png) | ![Flow B Assessment](Analysis/System_Design/Workflow/Flow%20B_%20Assessment%20and%20prediction.png) |
+![Use Case Diagram](Analysis/System_Design/Use_Case/Use_Case.png)
 
-| Flow C: Daily Monitoring | Flow D: Progress |
-|---|---|
-| ![Flow C Daily Monitoring](Analysis/System_Design/Workflow/Flow%20C_%20Daily%20monitoring.png) | ![Flow D Progress](Analysis/System_Design/Workflow/Flow%20D_%20Progress.png) |
+#### State Diagram
+Models the lifecycle and state transitions of core system entities—such as assessment cooldowns, risk evaluation states, and alert read/active statuses—from creation to resolution.
+
+![State Diagram](Analysis/System_Design/State/State.png)
 
 > Additional specifications: [`Analysis/SRS.md`](Analysis/SRS.md), [`Analysis/API_Design.md`](Analysis/API_Design.md), [`Analysis/Database_Design/Data_Dictionary.md`](Analysis/Database_Design/Data_Dictionary.md), and [`Analysis/System_Design/Component_Responsibilities.md`](Analysis/System_Design/Component_Responsibilities.md).
 
