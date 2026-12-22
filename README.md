@@ -159,37 +159,98 @@ The cross-platform mobile client is built with **Flutter** and **Dart** using a 
 
 ## How to Run the Project
 
-### Prerequisites
-- **Python 3.10+**
-- **.NET 10 SDK** & **SQL Server** (or SQL Server LocalDB)
-- **Flutter SDK** (Dart `^3.12.2`)
+> **Startup Order:** Start the **ML Service** first, then the **ASP.NET Core Backend**, and finally the **Flutter App**.
 
-### 1. Start the ML Inference Service
+### Prerequisites
+- **Git**
+- **Python 3.10+** (and optionally **Conda** for running the Jupyter notebooks)
+- **.NET 10 SDK** & **SQL Server** (SQL Server LocalDB on Windows, or SQL Server / Docker on Linux)
+- **Flutter SDK** (Dart `^3.12.2`) + Android Studio / Xcode / Chrome
+
+---
+
+### 1. Start the ML Inference Service (`ML/`)
+
+#### Linux / macOS (Bash)
 ```bash
 cd ML
 python3 -m venv .venv
-source .venv/bin/activate        # On Windows: .venv\Scripts\activate
-pip install --upgrade pip
+source .venv/bin/activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
-Verify it is running at `http://127.0.0.1:8000/health` (or run via Docker using `ML/Dockerfile`).
 
-### 2. Start the ASP.NET Core Backend
+#### Windows (PowerShell)
+```powershell
+cd ML
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+#### Optional: Run ML Service with Docker
+```bash
+cd ML
+docker build -t revive-ml .
+docker run -d -p 8000:8000 --name revive-ml revive-ml
+```
+
+- Verify health check: `http://127.0.0.1:8000/health`
+- **To run the EDA & Modeling notebooks (`ML/notebooks/`):**
+  ```bash
+  conda activate ml
+  jupyter notebook ML/notebooks/
+  ```
+
+---
+
+### 2. Start the ASP.NET Core Backend (`Backend/`)
+
+> Make sure SQL Server is running and `ConnectionStrings:DefaultConnection` in `Backend/appsettings.json` matches your environment (defaults to SQL Server LocalDB on Windows; on Linux, update it to your SQL Server instance).
+
+#### Linux / macOS (Bash)
 ```bash
 cd Backend
 dotnet restore
+dotnet tool install --global dotnet-ef   # skip if already installed
 dotnet user-secrets set "Jwt:SigningKey" "<your-32-plus-character-secret-key>"
 dotnet ef database update
 dotnet run --launch-profile http
 ```
-- Swagger UI is available in Development mode.
+
+#### Windows (PowerShell)
+```powershell
+cd Backend
+dotnet restore
+dotnet tool install --global dotnet-ef   # skip if already installed
+dotnet user-secrets set "Jwt:SigningKey" "<your-32-plus-character-secret-key>"
+dotnet ef database update
+dotnet run --launch-profile http
+```
+
+- Swagger UI is available in Development mode (check the terminal output for the exact port).
 - The backend expects the ML service at `http://127.0.0.1:8000` (configured in `Backend/appsettings.json` under `Ml:BaseUrl`).
 
-### 3. Run the Flutter App
+---
+
+### 3. Run the Flutter App (`Flutter/`)
+
+#### Linux / macOS (Bash)
 ```bash
 cd Flutter
 flutter pub get
+flutter devices          # list available emulators / devices
+flutter run
+```
+
+#### Windows (PowerShell)
+```powershell
+cd Flutter
+flutter pub get
+flutter devices          # list available emulators / devices
 flutter run
 ```
 
