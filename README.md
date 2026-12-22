@@ -28,7 +28,7 @@ Revive/
 ├── Analysis/                  # SRS, API design, Data Dictionary, ERD, Use Case, State & Workflow diagrams
 ├── Backend/                   # ASP.NET Core (.NET 10) Web API, EF Core migrations, tests & docs
 ├── Flutter/                   # Cross-platform mobile app (Android, iOS, Web)
-├── ML/                        # FastAPI inference service, trained LightGBM artifact & EDA/modeling notebooks
+├── ML/                        # FastAPI inference service, trained ANN(MLP) artifact & EDA/modeling notebooks
 ├── ReVive Proposal.pdf        # Project proposal document
 ├── ReVive presentation.pdf    # Project presentation slides
 └── Revive.slnx                # Visual Studio / .NET solution file
