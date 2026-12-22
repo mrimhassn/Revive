@@ -54,8 +54,11 @@ The product interface, user flows, and component system were designed in **Figma
 
 The machine learning research, exploratory analysis, and inference service live under [`ML/`](ML/).
 
+### Dataset
+- **Source:** [Student Mental Health and Burnout Dataset (Kaggle)](https://www.kaggle.com/datasets/sharmajicoder/student-mental-health-and-burnout)
+- **Overview:** A privacy-safe, synthetic CSV dataset of **`1,000,000` student records** and **`20` features** (`0` missing values, `0` duplicates) modeling realistic relationships between academic pressure, lifestyle habits, environmental stressors, and psychological well-being (`burnout_score`, `risk_level`: `Low` / `Medium` / `High`).
+
 ### 1. Exploratory Data Analysis ([`ML/notebooks/eda.ipynb`](ML/notebooks/eda.ipynb))
-- **Dataset:** `1,000,000` student records across `20` columns with **`0` missing values** and **`0` duplicate rows**.
 - **Target & Class Imbalance:** `risk_level` is heavily imbalanced across the `200,000`-sample test set (`Low`: `153,329` / `76.7%`, `Medium`: `43,655` / `21.8%`, `High`: `3,016` / `1.5%`), which motivated stratified splitting and class-balanced training.
 - **Leakage Prevention:** Outcome-related columns (`burnout_score`, `mental_health_index`, `dropout_risk`) were excluded from input features so the model only uses the **10 self-reported assessment features**:
   `stress_level`, `anxiety_score`, `depression_score`, `exam_pressure`, `study_hours_per_day`, `sleep_hours`, `social_support`, `financial_stress`, `family_expectation`, and `physical_activity`.
