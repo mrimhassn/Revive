@@ -48,6 +48,10 @@ The product interface, user flows, and component system were designed in **Figma
 - Daily Wellness Check-in (sleep, study hours, stress, tasks)
 - Dashboard Overview, Progress History, Alerts, and Actionable Guidance
 
+| Screen 1 | Screen 2 |
+|---|---|
+| ![ReVive UI Screen 1](docs/ui/ui_1.png) | ![ReVive UI Screen 2](docs/ui/ui_2.png) |
+
 ---
 
 ## Stage 2: EDA & Modeling (`ML/`)
